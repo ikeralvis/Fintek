@@ -55,6 +55,26 @@ function toRaw(display: string): string {
   return `${negative && (intDigits || decPart) ? '-' : ''}${intDigits || '0'}${hasComma ? '.' + decPart : ''}`;
 }
 
+const countDots = (s: string) => (s.match(/\./g) || []).length;
+
+/**
+ * Decide qué hacer con los puntos del texto que acaba de quedar en el input. En pantalla el "."
+ * es el separador de miles, pero el usuario lo teclea para decimales (sobre todo en móvil, donde
+ * el teclado no dice qué tecla se pulsó y el punto llega como texto). Reglas:
+ *  - Si hay un punto MÁS que en lo que se mostraba y está justo antes del cursor, lo acaba de
+ *    escribir el usuario: se convierte en la coma decimal.
+ *  - Si se pega "123.45" (sin coma, un solo punto con 1-2 decimales),
+ *    ese punto es decimal. "1.234" (3 cifras detrás) se sigue leyendo como miles.
+ */
+export function normalizeTypedDecimal(prevDisplay: string, next: string, caret: number): string {
+  if (countDots(next) > countDots(prevDisplay) && next[caret - 1] === '.') {
+    return next.slice(0, caret - 1) + ',' + next.slice(caret);
+  }
+  // Solo al pegar/autocompletar (entran varios caracteres de golpe): al borrar "1.234" → "1.23" no debe cambiar.
+  if (next.length - prevDisplay.length > 1 && !next.includes(',') && /^-?\d+\.\d{1,2}$/.test(next.trim())) return next.replace('.', ',');
+  return next;
+}
+
 /** Cuenta cuántos caracteres "significativos" (dígitos + coma decimal) preceden `pos` en `str`. */
 function significantCountBefore(str: string, pos: number): number {
   let count = 0;
@@ -128,7 +148,8 @@ export const NumericInput = React.forwardRef<HTMLInputElement, NumericInputProps
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const input = e.target;
-      applyDisplay(input.value, input.selectionStart ?? input.value.length);
+      const caret = input.selectionStart ?? input.value.length;
+      applyDisplay(normalizeTypedDecimal(display, input.value, caret), caret);
     };
 
     // El "." se usa como separador de miles en pantalla, así que al teclearlo (p. ej. el punto del

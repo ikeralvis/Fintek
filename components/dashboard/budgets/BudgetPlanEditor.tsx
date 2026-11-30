@@ -36,7 +36,10 @@ export default function BudgetPlanEditor(props: Props) {
   // Se monta de cero al abrir: el formulario parte siempre del plan guardado.
   return (
     <Dialog open={props.open} onOpenChange={o => { if (!o) props.onClose(); }}>
-      <DialogContent className="w-full sm:max-w-lg p-0 gap-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(92dvh,calc(var(--vvh,100dvh)-1rem))] overflow-hidden">
+      <DialogContent className="w-full sm:max-w-lg p-0 gap-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(92dvh,calc(var(--vvh,100dvh)-1rem))] overflow-hidden"
+        // Sin foco automático: en móvil abría el calendario (iOS) o el teclado nada más entrar.
+        onOpenAutoFocus={e => e.preventDefault()}
+      >
         {props.open && <EditorBody {...props} />}
       </DialogContent>
     </Dialog>
