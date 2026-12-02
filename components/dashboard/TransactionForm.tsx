@@ -14,6 +14,8 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { SUGGESTIONS, findCategoryByName, matchCategoryFromText, type Suggestion } from '@/lib/transactionSuggestions';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
 import { cn } from '@/lib/utils';
+import SharedExpenseFields from '@/components/dashboard/SharedExpenseFields';
+import { EMPTY_SHARED, sharedFormError, sharedPayload, type SharedFormState } from '@/lib/sharedExpenses';
 
 type Account = {
   id: string;
@@ -55,6 +57,7 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
   const [toAccountId, setToAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [sharedState, setSharedState] = useState<SharedFormState>(EMPTY_SHARED);
 
   const [isAccountsExpanded, setIsAccountsExpanded] = useState(false);
   const [isToAccountsExpanded, setIsToAccountsExpanded] = useState(false);
@@ -195,7 +198,8 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
   }, {});
 
   const parsedAmount = Number.parseFloat(amount) || 0;
-  const canSubmit = parsedAmount > 0 && accountId && (type === 'transfer' ? toAccountId : categoryId);
+  const sharedError = sharedFormError(type, parsedAmount, sharedState);
+  const canSubmit = parsedAmount > 0 && accountId && (type === 'transfer' ? toAccountId : categoryId) && !sharedError;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -229,7 +233,8 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
           amount: Number.parseFloat(amount),
           description: finalDescription,
           type,
-          transaction_date: date
+          transaction_date: date,
+          ...sharedPayload(type, sharedState),
         }]);
 
         if (error) throw error;
@@ -579,6 +584,19 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
               <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
             </div>
           </button>
+
+          {/* GASTO COMPARTIDO / REEMBOLSO */}
+          <SharedExpenseFields
+            type={type}
+            amount={parsedAmount}
+            value={sharedState}
+            onChange={setSharedState}
+            transactions={transactions}
+            onPickPending={(p) => setAmount(String(Math.round(p * 100) / 100))}
+          />
+          {sharedError && parsedAmount > 0 && (
+            <p className="px-1 text-xs font-semibold text-accent-600 dark:text-accent-400">{sharedError}</p>
+          )}
 
         </div>
       </div>

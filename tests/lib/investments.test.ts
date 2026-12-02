@@ -143,6 +143,17 @@ describe('aportaciones sin fecha', () => {
     expect(report.candidates.map(c => [c.date, c.suggested])).toEqual([['2026-06-20', 100], ['2026-06-25', 100]]);
   });
 
+  it('no avisa de un salto que explica una aportación pendiente que se invierte días después', () => {
+    // Sale de la cuenta el 22 (100 €), el fondo la invierte el 26: el valor sube ~98 ese día.
+    const account = acc('a', 2100);
+    const snaps = [snap('a', '2026-11-20', 2000), snap('a', '2026-11-25', 2001), snap('a', '2026-11-26', 2099)];
+    const transfer = contrib({
+      id: 't', account_id: 'a', source: 'transfer', amount: 100, contribution_date: '2026-11-22',
+      transaction_id: 'x', status: 'invested', invested_date: '2026-11-26',
+    });
+    expect(findUndatedContributions([account], snaps, [transfer])).toEqual([]);
+  });
+
   it('al fechar una aportación ya no cuenta como ganancia ni cambia el capital total', () => {
     const account = acc('a', 2100);
     const snaps = [snap('a', '2026-06-01', 2000), snap('a', '2026-06-20', 2103)];

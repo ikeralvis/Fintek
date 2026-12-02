@@ -43,7 +43,7 @@ function parseDismissed(raw: string): Set<string> {
  * no bloquear el scroll principal con contenido que cambia de tamaño constantemente.
  */
 export default function AlertsBell() {
-    const { accounts, transactions, categories, userId } = useDashboard();
+    const { accounts, analysisTransactions: transactions, categories, userId } = useDashboard();
     // Mismos datos (y misma petición) que el resto de Inicio: no se piden aparte.
     const homeData = useHomeData(userId);
     const budgets: Budget[] | null = homeData?.budgets ?? null;

@@ -16,6 +16,8 @@ export type StatTx = {
   category_id?: string | null;
   description?: string | null;
   account_id?: string | null;
+  shared_amount?: number | null;
+  reimburses_id?: string | null;
 };
 export type StatCategory = { id: string; name: string; icon?: string; color?: string };
 export type PeriodType = 'month' | 'year';

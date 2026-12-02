@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { HomeSubscription, HomeTx } from '@/lib/homeInsights';
 import type { GoalPocket } from '@/lib/savingsGoals';
 import type { PlanSettings } from '@/lib/budgetPlan';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 export type HomeBudget = { id: string; category_id: string; amount: number; is_savings: boolean };
 
@@ -55,7 +56,7 @@ async function fetchHomeData(userId: string): Promise<HomeData> {
     needsPrevMonth
       ? supabase
         .from('transactions')
-        .select('id, type, amount, transaction_date, category_id, description')
+        .select('id, type, amount, transaction_date, category_id, description, shared_amount, reimburses_id')
         .eq('user_id', userId)
         .gte('transaction_date', format(startOfMonth(prev), 'yyyy-MM-dd'))
         .lte('transaction_date', format(endOfMonth(prev), 'yyyy-MM-dd'))
@@ -69,7 +70,7 @@ async function fetchHomeData(userId: string): Promise<HomeData> {
     budgets: (budgets.data || []) as HomeBudget[],
     monthlyIncomeSetting: Number(settings.data?.monthly_income) || 0,
     planSettings: (settings.data as PlanSettings | null) ?? null,
-    prevMonthTransactions: (prevTx.data || []) as HomeTx[],
+    prevMonthTransactions: toAnalysisTransactions((prevTx.data || []) as HomeTx[]),
     goals: (pockets.data || []) as GoalPocket[],
   };
 }

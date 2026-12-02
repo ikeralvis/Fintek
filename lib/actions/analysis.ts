@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { subMonths, startOfMonth } from 'date-fns';
 import { computeSpendingAnalysis } from '@/lib/utils/spendingPrediction';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 export async function getSpendingAnalysis() {
     const supabase = await createClient();
@@ -16,7 +17,7 @@ export async function getSpendingAnalysis() {
 
     const { data: transactions, error: txError } = await supabase
         .from('transactions')
-        .select('amount, type, category_id, transaction_date')
+        .select('id, amount, type, category_id, transaction_date, shared_amount')
         .eq('user_id', user.id)
         .eq('type', 'expense')
         .gte('transaction_date', startDate.toISOString())
@@ -32,5 +33,5 @@ export async function getSpendingAnalysis() {
         .select('*')
         .eq('user_id', user.id);
 
-    return { data: computeSpendingAnalysis(transactions || [], categories || [], now) };
+    return { data: computeSpendingAnalysis(toAnalysisTransactions(transactions || []), categories || [], now) };
 }

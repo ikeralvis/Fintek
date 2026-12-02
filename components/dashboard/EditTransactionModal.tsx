@@ -14,6 +14,8 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { matchCategoryFromText } from '@/lib/transactionSuggestions';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
 import { cn, formatCurrency } from '@/lib/utils';
+import SharedExpenseFields from '@/components/dashboard/SharedExpenseFields';
+import { sharedFormError, sharedPayload, sharedStateFrom, type SharedFormState } from '@/lib/sharedExpenses';
 
 type Category = {
     id: string;
@@ -41,6 +43,8 @@ type Transaction = {
     transaction_date: string;
     category_id?: string;
     account_id: string;
+    shared_amount?: number | null;
+    reimburses_id?: string | null;
     categories?: Category | null;
 };
 
@@ -66,6 +70,7 @@ export default function EditTransactionModal({ transaction, categories, accounts
     const [accountId, setAccountId] = useState(transaction.account_id);
     const [categoryId, setCategoryId] = useState(transaction.category_id || '');
     const [date, setDate] = useState(transaction.transaction_date.split('T')[0]);
+    const [sharedState, setSharedState] = useState<SharedFormState>(() => sharedStateFrom(transaction));
 
     const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
     const [isAccountsExpanded, setIsAccountsExpanded] = useState(false);
@@ -105,7 +110,8 @@ export default function EditTransactionModal({ transaction, categories, accounts
     }, {});
 
     const parsedAmount = Number.parseFloat(amount) || 0;
-    const canSubmit = parsedAmount > 0 && !!accountId && !!categoryId;
+    const sharedError = sharedFormError(type, parsedAmount, sharedState);
+    const canSubmit = parsedAmount > 0 && !!accountId && !!categoryId && !sharedError;
 
     const handleSubmit = async () => {
         if (!canSubmit) return;
@@ -126,7 +132,8 @@ export default function EditTransactionModal({ transaction, categories, accounts
                     type,
                     category_id: categoryId,
                     account_id: accountId,
-                    transaction_date: date
+                    transaction_date: date,
+                    ...sharedPayload(type, sharedState),
                 })
                 .eq('id', transaction.id);
 
@@ -275,6 +282,19 @@ export default function EditTransactionModal({ transaction, categories, accounts
                             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                         </div>
                     </button>
+
+                    <SharedExpenseFields
+                        type={type}
+                        amount={parsedAmount}
+                        value={sharedState}
+                        onChange={setSharedState}
+                        transactions={transactions}
+                        excludeId={transaction.id}
+                        onPickPending={(p) => setAmount(String(Math.round(p * 100) / 100))}
+                    />
+                    {sharedError && parsedAmount > 0 && (
+                        <p className="px-1 text-xs font-semibold text-accent-600 dark:text-accent-400">{sharedError}</p>
+                    )}
                 </div>
 
                 <CategoryPickerSheet

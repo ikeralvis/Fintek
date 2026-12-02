@@ -349,8 +349,13 @@ export function findUndatedContributions(
       const prev = snaps[i - 1];
       const cur = snaps[i];
       const flows = flowsIn(contributions, acc.id, prev.snapshot_date, cur.snapshot_date);
-      const jump = Number(cur.value) - Number(prev.value) - flows;
-      const rel = Number(prev.value) > 0 ? jump / Number(prev.value) : 1;
+      // Valores ajustados (como en la serie): el dinero que ya salió de tu cuenta pero el bróker
+      // aún no había invertido cuenta como parte del valor. Sin esto, una aportación del día 22
+      // que el fondo invierte el 26 parecería un salto sin explicar el día 26.
+      const prevAdj = Number(prev.value) + pendingAt(contributions, acc.id, prev.snapshot_date);
+      const curAdj = Number(cur.value) + pendingAt(contributions, acc.id, cur.snapshot_date);
+      const jump = curAdj - prevAdj - flows;
+      const rel = prevAdj > 0 ? jump / prevAdj : 1;
       const big = (rel >= 0.02 && jump >= 5) || (rel >= 0.015 && jump >= 40);
       if (!big) continue;
       const nearby = mine.some(c => Math.abs(differenceInCalendarDays(parseISO(c.contribution_date), parseISO(cur.snapshot_date))) <= 3);

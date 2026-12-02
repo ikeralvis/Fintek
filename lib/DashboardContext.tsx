@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 type Bank = {
   id?: string;
@@ -38,6 +39,8 @@ type Transaction = {
   amount: number;
   description?: string;
   transaction_date: string;
+  shared_amount?: number | null;
+  reimburses_id?: string | null;
   categories?: Category | null;
   accounts?: { id?: string; name: string };
 };
@@ -46,6 +49,8 @@ type DashboardContextType = {
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
+  /** Igual que `transactions` pero con gastos compartidos a su parte y sin reembolsos: para estadísticas y presupuestos. */
+  analysisTransactions: Transaction[];
   userId: string;
   setAccounts: (accounts: Account[]) => void;
   setCategories: (categories: Category[]) => void;
@@ -157,10 +162,13 @@ export function DashboardProvider({
     setTransactions(enriched);
   }, [userId]);
 
+  const analysisTransactions = useMemo(() => toAnalysisTransactions(transactions), [transactions]);
+
   const value = useMemo(() => ({
     accounts,
     categories,
     transactions,
+    analysisTransactions,
     userId,
     setAccounts,
     setCategories,
@@ -168,7 +176,7 @@ export function DashboardProvider({
     addTransaction,
     removeTransaction,
     refreshData,
-  }), [accounts, categories, transactions, userId, addTransaction, removeTransaction, refreshData]);
+  }), [accounts, categories, transactions, analysisTransactions, userId, addTransaction, removeTransaction, refreshData]);
 
   return (
     <DashboardContext.Provider value={value}>

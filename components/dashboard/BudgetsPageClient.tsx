@@ -18,7 +18,7 @@ import { savingsCategoryIds } from '@/lib/homeInsights';
 import { cn, formatCurrency as fmt } from '@/lib/utils';
 
 export default function BudgetsPageClient() {
-  const { transactions, categories, userId } = useDashboard();
+  const { analysisTransactions: transactions, categories, userId } = useDashboard();
   // Presupuestos y plan salen de la caché compartida con Inicio: si vienes de allí, no se pide nada.
   const homeData = useHomeData(userId);
   const budgets: PlanBudget[] | null = homeData?.budgets ?? null;

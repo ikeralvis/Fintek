@@ -18,7 +18,7 @@ const listeners = new Set<() => void>();
 let version = 0;
 const notify = () => { version++; listeners.forEach(l => l()); };
 
-const COLUMNS = 'id, type, amount, transaction_date, category_id, description, account_id, related_account_id';
+const COLUMNS = 'id, type, amount, transaction_date, category_id, description, account_id, related_account_id, shared_amount, reimburses_id';
 
 function load(userId: string, key: 'past' | number) {
   const cacheKey = `${userId}:${key}`;

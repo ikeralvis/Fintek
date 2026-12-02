@@ -75,7 +75,7 @@ function loadLayout(): LayoutEntry[] {
 }
 
 export default function DashboardContent({ firstName }: { readonly firstName: string }) {
-  const { accounts, transactions, categories, userId } = useDashboard();
+  const { accounts, transactions, analysisTransactions, categories, userId } = useDashboard();
   const homeData = useHomeData(userId);
   const [layout, setLayout] = useState<LayoutEntry[]>(DEFAULT_LAYOUT);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
@@ -119,16 +119,16 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
     // Mismo criterio que /movimientos (TransactionsView en modo "mes"): isSameMonth
     // acota al mes en curso completo (no solo desde el día 1 hacia adelante), para
     // que la cifra de Ingresos sea idéntica en ambas pantallas.
-    const monthTx = transactions.filter(t => isSameMonth(parseISO(t.transaction_date), now));
+    const monthTx = analysisTransactions.filter(t => isSameMonth(parseISO(t.transaction_date), now));
     const monthlyIncome = monthTx.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
     const monthlyExpense = monthTx.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
 
     const recentTransactions = transactions.slice(0, 5);
     return { totalBalance, monthlyIncome, monthlyExpense, recentTransactions };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accounts, transactions, monthKey]);
+  }, [accounts, transactions, analysisTransactions, monthKey]);
 
-  const homeTx = transactions as unknown as HomeTx[];
+  const homeTx = analysisTransactions as unknown as HomeTx[];
   const overview = useMemo(() => homeData && computeMonthOverview({
     now: new Date(),
     transactions: homeTx,

@@ -19,6 +19,7 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { invalidateYearTransactions, useYearTransactions } from '@/lib/useYearTransactions';
 import { invalidateHomeData } from '@/lib/useHomeData';
 import { cn, formatCurrency } from '@/lib/utils';
+import { isReimbursement, netAmount, sharedPart } from '@/lib/sharedExpenses';
 
 type Category = {
     id: string;
@@ -47,6 +48,8 @@ type Transaction = {
     category_id?: string;
     account_id: string;
     related_account_id?: string | null;
+    shared_amount?: number | null;
+    reimburses_id?: string | null;
     categories?: Category | null;
     category?: string;
     accounts?: { id?: string; name: string };
@@ -254,8 +257,8 @@ export default function TransactionsView({ initialTransactions, accounts, catego
     const { totalIncome, totalExpense } = useMemo(() => {
         let income = 0, expense = 0;
         filteredTransactions.forEach(t => {
-            if (t.type === 'income') income += t.amount;
-            else if (t.type === 'expense') expense += t.amount;
+            if (t.type === 'income') { if (!isReimbursement(t)) income += t.amount; }
+            else if (t.type === 'expense') expense += netAmount(t);
         });
         return { totalIncome: income, totalExpense: expense };
     }, [filteredTransactions]);
@@ -316,7 +319,9 @@ export default function TransactionsView({ initialTransactions, accounts, catego
         const title = groupBy === 'category'
             ? (t.description?.trim() || categoryName)
             : (isTransfer ? categoryName : categoryAndTitle(categoryName, t.description));
-        const subtitle = isTransfer && destinationName ? `${accountName} -> ${destinationName}` : accountName;
+        let subtitle = isTransfer && destinationName ? `${accountName} -> ${destinationName}` : accountName;
+        if (t.type === 'expense' && sharedPart(t) > 0) subtitle += ` · Tu parte ${formatCurrency(netAmount(t))}`;
+        else if (isReimbursement(t)) subtitle += ' · Reembolso';
         const dateLabel = format(parseISO(t.transaction_date), 'd MMM', { locale: es });
         return { title, subtitle: groupBy === 'category' ? `${dateLabel} · ${subtitle}` : subtitle };
     };

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { subDays, subMonths, startOfMonth, format } from 'date-fns';
 import { computeSpendingAnalysis } from '@/lib/utils/spendingPrediction';
 import { sendPushToUser } from '@/lib/push/sendToUser';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 export async function GET(request: Request) {
     const authHeader = request.headers.get('authorization');
@@ -126,13 +127,13 @@ async function sendBudgetAndInvestmentAlerts(supabase: any) {
             const [{ data: budgets }, { data: categories }, { data: monthTx }] = await Promise.all([
                 supabase.from('budgets').select('*').eq('user_id', userId),
                 supabase.from('categories').select('*').eq('user_id', userId),
-                supabase.from('transactions').select('amount, type, category_id, transaction_date')
+                supabase.from('transactions').select('id, amount, type, category_id, transaction_date, shared_amount')
                     .eq('user_id', userId).in('type', ['expense', 'transfer']).gte('transaction_date', monthStart),
             ]);
 
             if (budgets && budgets.length > 0 && categories) {
                 const spendingMap: Record<string, number> = {};
-                (monthTx || []).forEach((t: any) => {
+                toAnalysisTransactions(monthTx || []).forEach((t: any) => {
                     if (t.category_id) spendingMap[t.category_id] = (spendingMap[t.category_id] || 0) + t.amount;
                 });
 
@@ -156,11 +157,11 @@ async function sendBudgetAndInvestmentAlerts(supabase: any) {
                 if (s.ai_estimate_alerts) {
                     const { data: expenseHistory } = await supabase
                         .from('transactions')
-                        .select('amount, type, category_id, transaction_date')
+                        .select('id, amount, type, category_id, transaction_date, shared_amount')
                         .eq('user_id', userId).eq('type', 'expense')
                         .gte('transaction_date', analysisStart);
 
-                    const analysis = computeSpendingAnalysis(expenseHistory || [], categories, now);
+                    const analysis = computeSpendingAnalysis(toAnalysisTransactions(expenseHistory || []), categories, now);
                     for (const c of analysis.categories as any[]) {
                         const budget = budgets.find((b: any) => b.category_id === c.categoryId && !b.is_savings);
                         if (budget && c.prediction > budget.amount) {

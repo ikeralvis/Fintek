@@ -5,6 +5,7 @@ import { toActionError } from '@/lib/actionError';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 const TransactionSchema = z.object({
   type: z.enum(['income', 'expense']),
@@ -209,7 +210,7 @@ export async function getTransactionStats(filters?: {
   try {
     let query = supabase
       .from('transactions')
-      .select('type, amount')
+      .select('id, type, amount, shared_amount, reimburses_id')
       .eq('user_id', user.id)
       .not('type', 'eq', 'transfer'); // Exclude transfers from stats
 
@@ -235,7 +236,7 @@ export async function getTransactionStats(filters?: {
     };
 
     if (data) {
-      data.forEach((tx: any) => {
+      toAnalysisTransactions(data as any[]).forEach((tx: any) => {
         if (tx.type === 'income') {
           stats.totalIncome += tx.amount;
         } else if (tx.type === 'expense') {

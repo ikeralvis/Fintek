@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { computePeriodStats, periodCsv, type CategoryRow, type PeriodType, type StatCategory, type StatTx } from '@/lib/statistics';
 import { useYearTransactions } from '@/lib/useYearTransactions';
+import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 import InternalMovesCard from '@/components/dashboard/stats/InternalMovesCard';
 import { cn, formatCurrency as fmt } from '@/lib/utils';
 
@@ -36,7 +37,10 @@ export default function StatisticsView({ transactions, accounts, categories, use
   const prevYear = getYear(periodType === 'month' ? subMonths(date, 1) : subYears(date, 1));
   const years = useMemo(() => [year, prevYear], [year, prevYear]);
   const extra = useYearTransactions(userId, years);
-  const all = useMemo(() => [...extra.transactions, ...transactions], [extra.transactions, transactions]);
+  const all = useMemo(
+    () => [...toAnalysisTransactions(extra.transactions), ...transactions],
+    [extra.transactions, transactions],
+  );
 
   const stats = useMemo(() => computePeriodStats(all, categories, periodType, date), [all, categories, periodType, date]);
   // La revisión de traspasos solo mira el año que estás viendo (sin pedir nada más).
