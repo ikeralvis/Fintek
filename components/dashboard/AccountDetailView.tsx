@@ -20,6 +20,8 @@ import EditTransferModal from './EditTransferModal';
 import ImportTransactionsModal from './ImportTransactionsModal';
 import SwipeActionRow from './SwipeActionRow';
 import { Button } from '@/components/ui/button';
+import { SelectSheet } from '@/components/ui/select-sheet';
+import { ACCOUNT_TYPES, typeChangeUpdate } from '@/lib/accountType';
 import { cn, formatCurrency } from '@/lib/utils';
 
 type Category = {
@@ -49,6 +51,8 @@ type Account = {
     type: string;
     current_balance: number;
     is_favorite: boolean;
+    contributed_capital?: number | null;
+    contributions_checkpoint?: string | null;
     banks?: {
         id?: string;
         name: string;
@@ -102,6 +106,13 @@ export default function AccountDetailView({ account, initialTransactions, catego
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
     const themeColor = account.banks?.color || '#1a1a1a';
+
+    const [accountType, setAccountType] = useState(account.type || 'checking');
+    const [savingType, setSavingType] = useState(false);
+    // 'wallet' no se puede elegir al crear, pero puede existir en cuentas antiguas.
+    const typeOptions = account.type === 'wallet'
+        ? [...ACCOUNT_TYPES, { value: 'wallet', label: 'Cartera', description: 'Efectivo' }]
+        : ACCOUNT_TYPES;
 
     // Trae transacciones (normales + transferencias entrantes) de esta cuenta en un rango o página,
     // combinadas igual que hace el servidor al cargar la página.
@@ -186,6 +197,25 @@ export default function AccountDetailView({ account, initialTransactions, catego
         } else {
             router.refresh();
         }
+    };
+
+    const changeType = async (type: string) => {
+        if (type === accountType) return;
+        if (accountType === 'investment' && !confirm('La cuenta dejará de aparecer en Inversiones. ¿Cambiar el tipo?')) return;
+        const previous = accountType;
+        setAccountType(type);
+        setSavingType(true);
+        const { error } = await supabase.from('accounts')
+            .update(typeChangeUpdate(account, type, format(new Date(), 'yyyy-MM-dd')))
+            .eq('id', account.id);
+        setSavingType(false);
+        if (error) {
+            setAccountType(previous);
+            toast.error('No se pudo cambiar el tipo');
+            return;
+        }
+        toast.success('Tipo de cuenta actualizado');
+        router.refresh();
     };
 
     const handleCancelAccount = async () => {
@@ -336,6 +366,14 @@ export default function AccountDetailView({ account, initialTransactions, catego
                                 <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                                     {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(account.current_balance)}
                                 </p>
+                                <SelectSheet
+                                    title="Tipo de cuenta"
+                                    options={typeOptions}
+                                    value={accountType}
+                                    onValueChange={changeType}
+                                    disabled={savingType}
+                                    triggerClassName="mt-1 h-7 w-auto gap-1 rounded-full px-2.5 py-0 text-xs font-medium"
+                                />
                             </div>
                         </div>
 

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useDashboard } from '@/lib/DashboardContext';
-import { ArrowLeft, Wallet, ChevronDown, Star } from 'lucide-react';
+import { ArrowLeft, Wallet, ChevronDown, Star, PieChart } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import CreateAccountButton from './CreateAccountButton';
@@ -61,6 +61,15 @@ export default function AccountsPageClient({ banks }: { readonly banks: Bank[] }
                     <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">Balance Total</p>
                     <p className="text-3xl font-black tracking-tight text-foreground tabular-nums">{formatCurrency(totalBalance)}</p>
                     <p className="text-xs text-muted-foreground mt-2">{accounts.length} cuenta{accounts.length !== 1 ? 's' : ''} activa{accounts.length !== 1 ? 's' : ''}</p>
+                    {accounts.length > 0 && (
+                        <Link
+                            href="/dashboard/cuentas/graficos"
+                            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-muted px-3.5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70"
+                        >
+                            <PieChart className="w-4 h-4" />
+                            Ver gráficos
+                        </Link>
+                    )}
                 </div>
 
                 {/* Accounts grouped by bank entity */}

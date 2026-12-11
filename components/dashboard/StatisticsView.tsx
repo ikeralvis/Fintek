@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { addMonths, addYears, format, getYear, isAfter, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, FileText, Loader2, Wallet } from 'lucide-react';
 import { Bar, BarChart, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -105,6 +105,17 @@ export default function StatisticsView({ transactions, accounts, categories, use
       </div>
 
       <div className="max-w-5xl mx-auto px-5 py-6 space-y-5">
+        <Link href="/dashboard/cuentas/graficos" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted/60">
+          <span className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5 text-foreground" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-sm font-semibold text-foreground">Patrimonio</span>
+            <span className="block text-xs text-muted-foreground">Reparto por tipo y evolución del año</span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </Link>
+
         {/* Periodo */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex gap-0.5 p-0.5 bg-muted rounded-lg">
