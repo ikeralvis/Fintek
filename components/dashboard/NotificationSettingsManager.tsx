@@ -36,7 +36,7 @@ export default function NotificationSettingsManager({ initialSettings }: { initi
 
   return (
     <div className="space-y-4">
-      <PushNotificationSetup initiallyEnabled={settings.push_enabled} />
+      <PushNotificationSetup />
 
       <div className={`space-y-2 transition-opacity ${settings.push_enabled ? '' : 'opacity-40 pointer-events-none'}`}>
         {TOGGLES.map(t => (

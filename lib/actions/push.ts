@@ -65,6 +65,18 @@ export async function unsubscribeFromPush(endpoint: string) {
   return { error: null };
 }
 
+/** ¿Está guardada la suscripción de este dispositivo? */
+export async function isPushRegistered(endpoint: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data } = await supabase.from('push_subscriptions')
+    .select('id').eq('user_id', user.id).eq('endpoint', endpoint).limit(1);
+
+  return !!data?.length;
+}
+
 export async function getNotificationSettings() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -111,7 +123,8 @@ export async function sendTestPush() {
   if (!user) return { error: 'No autenticado' };
 
   const { data: subs } = await supabase.from('push_subscriptions').select('*').eq('user_id', user.id);
-  if (!subs || subs.length === 0) return { error: 'No hay suscripciones activas en este dispositivo' };
+  if (!subs || subs.length === 0) return { error: 'No hay ningún dispositivo registrado. Desactiva y vuelve a activar las notificaciones.' };
+  if (!vapidPublicKey || !vapidPrivateKey) return { error: 'Faltan las claves VAPID en el servidor' };
 
   const payload = JSON.stringify({
     title: 'Fintek',
@@ -120,6 +133,7 @@ export async function sendTestPush() {
   });
 
   let sent = 0;
+  let status: number | undefined;
   for (const sub of subs) {
     try {
       await webpush.sendNotification(
@@ -128,11 +142,16 @@ export async function sendTestPush() {
       );
       sent++;
     } catch (err: any) {
+      status = err.statusCode;
+      console.error('Push de prueba:', err.statusCode, err.body);
       if (err.statusCode === 404 || err.statusCode === 410) {
         await supabase.from('push_subscriptions').delete().eq('id', sub.id);
       }
     }
   }
 
-  return sent > 0 ? { error: null } : { error: 'No se pudo enviar la notificación de prueba' };
+  if (sent > 0) return { error: null };
+  if (status === 404 || status === 410) return { error: 'El registro había caducado. Desactiva y vuelve a activar las notificaciones.' };
+  if (status === 401 || status === 403) return { error: `El servicio de avisos rechaza las claves VAPID (código ${status})` };
+  return { error: `No se pudo enviar la notificación de prueba${status ? ` (código ${status})` : ''}` };
 }

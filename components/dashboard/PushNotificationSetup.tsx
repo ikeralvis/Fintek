@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff, Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { subscribeToPush, unsubscribeFromPush, sendTestPush } from '@/lib/actions/push';
+import { subscribeToPush, unsubscribeFromPush, sendTestPush, isPushRegistered } from '@/lib/actions/push';
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -12,13 +12,24 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
 }
 
-export default function PushNotificationSetup({ initiallyEnabled }: { initiallyEnabled: boolean }) {
+export default function PushNotificationSetup() {
   const [supported, setSupported] = useState(true);
-  const [enabled, setEnabled] = useState(initiallyEnabled);
-  const [loading, setLoading] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [loading, setLoading] = useState(true);
 
+  // El estado es el de ESTE dispositivo: hay permiso, suscripción y el servidor la conoce.
   useEffect(() => {
-    setSupported('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+    const check = async () => {
+      if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
+        setSupported(false);
+        return;
+      }
+      if (Notification.permission !== 'granted') return;
+      const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) setEnabled(await isPushRegistered(subscription.endpoint));
+    };
+    check().catch(console.error).finally(() => setLoading(false));
   }, []);
 
   const handleEnable = async () => {
@@ -42,6 +53,9 @@ export default function PushNotificationSetup({ initiallyEnabled }: { initiallyE
 
       const registration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
+
+      // Siempre una suscripción nueva: la anterior puede haber caducado o ser de otras claves.
+      await (await registration.pushManager.getSubscription())?.unsubscribe();
 
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
