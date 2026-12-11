@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { redirect } from 'next/navigation';
 import InvestmentsView from '@/components/dashboard/InvestmentsView';
 import { syncInvestmentContributions } from '@/lib/actions/investments';
@@ -20,16 +21,20 @@ export default async function InversionesPage() {
       .eq('is_active', true)
       .eq('type', 'investment')
       .order('name'),
-    supabase
+    fetchAll((from, to) => supabase
       .from('investment_snapshots')
       .select('id, account_id, value, snapshot_date')
       .eq('user_id', user.id)
-      .order('snapshot_date', { ascending: true }),
-    supabase
+      .order('snapshot_date', { ascending: true })
+      .order('id')
+      .range(from, to)),
+    fetchAll((from, to) => supabase
       .from('investment_contributions')
       .select('*')
       .eq('user_id', user.id)
-      .order('contribution_date', { ascending: true }),
+      .order('contribution_date', { ascending: true })
+      .order('id')
+      .range(from, to)),
   ]);
 
   const accounts = (accountsRes.data || []).map((acc: any) => ({

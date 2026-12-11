@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { format } from 'date-fns';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { toActionError } from '@/lib/actionError';
 import { planContributionSync, type InvContribution, type InvTransfer } from '@/lib/investments';
 
@@ -34,16 +35,21 @@ export async function syncInvestmentContributions(): Promise<{ changed: boolean;
 
   const idList = ids.join(',');
   const [txRes, contribRes] = await Promise.all([
-    supabase
+    // Hacen falta TODAS: una aportación cuya transferencia no llegue aquí se borraría.
+    fetchAll((from, to) => supabase
       .from('transactions')
       .select('id, account_id, related_account_id, amount, transaction_date')
       .eq('user_id', user.id)
       .eq('type', 'transfer')
-      .or(`account_id.in.(${idList}),related_account_id.in.(${idList})`),
-    supabase
+      .or(`account_id.in.(${idList}),related_account_id.in.(${idList})`)
+      .order('id')
+      .range(from, to)),
+    fetchAll((from, to) => supabase
       .from('investment_contributions')
       .select('id, account_id, amount, contribution_date, source, transaction_id, status, invested_date')
-      .eq('user_id', user.id),
+      .eq('user_id', user.id)
+      .order('id')
+      .range(from, to)),
   ]);
   // Sin las columnas nuevas (SQL no aplicado) la consulta falla: no se sincroniza nada.
   if (txRes.error || contribRes.error) return { changed: false };

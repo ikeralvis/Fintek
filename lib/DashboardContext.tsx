@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { toAnalysisTransactions } from '@/lib/sharedExpenses';
 
 type Bank = {
@@ -127,12 +128,14 @@ export function DashboardProvider({
         .select('*')
         .eq('user_id', userId)
         .order('name'),
-      supabase
+      fetchAll((from, to) => supabase
         .from('transactions')
         .select('*')
         .eq('user_id', userId)
         .gte('transaction_date', yearStart)
-        .order('transaction_date', { ascending: false }),
+        .order('transaction_date', { ascending: false })
+        .order('id')
+        .range(from, to)),
     ]);
 
     const newAccounts = (accRes.data || []).map((acc: any) => ({

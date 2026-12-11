@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { redirect } from 'next/navigation';
 import DashboardNav from '@/components/layout/DashboardNav';
 import BottomNav from '@/components/layout/BottomNav';
@@ -62,12 +63,14 @@ async function DashboardData({ userId, children }: { userId: string; children: R
       .select('*')
       .eq('user_id', userId)
       .order('name'),
-    supabase
+    fetchAll((from, to) => supabase
       .from('transactions')
       .select('*')
       .eq('user_id', userId)
       .gte('transaction_date', yearStart)
-      .order('transaction_date', { ascending: false }),
+      .order('transaction_date', { ascending: false })
+      .order('id')
+      .range(from, to)),
   ]);
 
   const accounts = (accRes.data || []).map((acc: any) => ({

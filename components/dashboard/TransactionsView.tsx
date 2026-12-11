@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import EditTransactionModal from './EditTransactionModal';
 import EditTransferModal from './EditTransferModal';
 import ImportTransactionsModal from './ImportTransactionsModal';
+import PendingBanner from './PendingBanner';
 import SwipeActionRow from './SwipeActionRow';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { SelectSheet, type SelectSheetOption } from '@/components/ui/select-sheet';
@@ -440,6 +441,10 @@ export default function TransactionsView({ initialTransactions, accounts, catego
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div className="px-5 max-w-6xl mx-auto empty:hidden">
+                <PendingBanner className="mt-4" />
             </div>
 
             <motion.div

@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import { NextResponse } from 'next/server';
 import { subDays, subMonths, startOfMonth, format } from 'date-fns';
 import { computeSpendingAnalysis } from '@/lib/utils/spendingPrediction';
@@ -155,11 +156,13 @@ async function sendBudgetAndInvestmentAlerts(supabase: any) {
                 }
 
                 if (s.ai_estimate_alerts) {
-                    const { data: expenseHistory } = await supabase
+                    const { data: expenseHistory } = await fetchAll((from, to) => supabase
                         .from('transactions')
                         .select('id, amount, type, category_id, transaction_date, shared_amount')
                         .eq('user_id', userId).eq('type', 'expense')
-                        .gte('transaction_date', analysisStart);
+                        .gte('transaction_date', analysisStart)
+                        .order('id')
+                        .range(from, to));
 
                     const analysis = computeSpendingAnalysis(toAnalysisTransactions(expenseHistory || []), categories, now);
                     for (const c of analysis.categories as any[]) {

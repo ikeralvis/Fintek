@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { fetchAll } from '@/lib/supabase/fetchAll';
 import type { StatTx } from '@/lib/statistics';
 
 /** Movimiento de un año anterior (sin joins: categoría y cuenta se resuelven por id). */
@@ -28,12 +29,15 @@ function load(userId: string, key: 'past' | number) {
   if (key !== 'past' && cache.get(`${userId}:past`)?.data) return;
   cache.set(cacheKey, { data: null, inflight: true });
   const currentYear = new Date().getFullYear();
-  let q = createClient().from('transactions').select(COLUMNS).eq('user_id', userId);
-  q = key === 'past'
-    ? q.lt('transaction_date', `${currentYear}-01-01`)
-    : q.gte('transaction_date', `${key}-01-01`).lte('transaction_date', `${key}-12-31`);
-  q.then(({ data }) => {
-    cache.set(cacheKey, { data: (data || []) as PastTx[], inflight: false });
+  const supabase = createClient();
+  fetchAll<PastTx>((from, to) => {
+    const q = supabase.from('transactions').select(COLUMNS).eq('user_id', userId);
+    const ranged = key === 'past'
+      ? q.lt('transaction_date', `${currentYear}-01-01`)
+      : q.gte('transaction_date', `${key}-01-01`).lte('transaction_date', `${key}-12-31`);
+    return ranged.order('id').range(from, to);
+  }).then(({ data }) => {
+    cache.set(cacheKey, { data, inflight: false });
     notify();
   });
 }

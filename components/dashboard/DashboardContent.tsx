@@ -1,5 +1,6 @@
 'use client';
 
+import PendingBanner from './PendingBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { Settings2, X, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 import { format, isSameMonth, parseISO } from 'date-fns';
@@ -210,6 +211,7 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
       </div>
 
       <div className="px-5 md:max-w-6xl md:mx-auto">
+        <PendingBanner className="mb-5" />
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
           <div className="md:col-span-8 space-y-5">
             {mainWidgets.map(w => <div key={w.id} className="empty:hidden">{renderWidget(w.id)}</div>)}

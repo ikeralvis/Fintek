@@ -14,6 +14,7 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { SUGGESTIONS, findCategoryByName, matchCategoryFromText, type Suggestion } from '@/lib/transactionSuggestions';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
 import { cn } from '@/lib/utils';
+import { todayLocal } from '@/lib/utils/localDate';
 import SharedExpenseFields from '@/components/dashboard/SharedExpenseFields';
 import { EMPTY_SHARED, sharedFormError, sharedPayload, type SharedFormState } from '@/lib/sharedExpenses';
 
@@ -56,7 +57,7 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
   const [accountId, setAccountId] = useState(accounts[0]?.id || '');
   const [toAccountId, setToAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => todayLocal());
   const [sharedState, setSharedState] = useState<SharedFormState>(EMPTY_SHARED);
 
   const [isAccountsExpanded, setIsAccountsExpanded] = useState(false);

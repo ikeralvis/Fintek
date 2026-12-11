@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Building2, Tag, User, LogOut, Keyboard, Bell, Sun, Moon, Laptop,
-  Check, Loader2, KeyRound, ChevronDown,
+  Check, Loader2, KeyRound, ChevronDown, Smartphone,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
@@ -11,16 +11,18 @@ import { createClient } from '@/lib/supabase/client';
 import BanksManager from './BanksManager';
 import CategoriesManager from './CategoriesManager';
 import NotificationSettingsManager from './NotificationSettingsManager';
+import ShortcutsSettings from './ShortcutsSettings';
 import SecuritySettings from '@/components/security/SecuritySettings';
 import { cn } from '@/lib/utils';
 
-type Tab = 'account' | 'banks' | 'categories' | 'notifications';
+type Tab = 'account' | 'banks' | 'categories' | 'notifications' | 'shortcuts';
 
 const TABS: { id: Tab; label: string; icon: typeof User }[] = [
   { id: 'account', label: 'Perfil', icon: User },
   { id: 'banks', label: 'Bancos', icon: Building2 },
   { id: 'categories', label: 'Categorías', icon: Tag },
   { id: 'notifications', label: 'Notificaciones', icon: Bell },
+  { id: 'shortcuts', label: 'Atajos', icon: Smartphone },
 ];
 
 const THEME_OPTIONS = [
@@ -255,6 +257,8 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
           </form>
         </div>
       )}
+
+      {activeTab === 'shortcuts' && <ShortcutsSettings />}
 
       {activeTab === 'banks' && (
         <section className="bg-card rounded-2xl border border-border/60 overflow-hidden">
