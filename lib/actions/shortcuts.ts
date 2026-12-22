@@ -5,23 +5,39 @@ import { createClient } from '@/lib/supabase/server';
 import { toActionError } from '@/lib/actionError';
 import { createToken, hashToken } from '@/lib/shortcutPayment';
 
+const MAX_TOKENS = 10;
+
+const InputSchema = z.object({
+  name: z.string().trim().min(1, 'Ponle un nombre').max(40, 'Nombre demasiado largo'),
+  accountId: z.string().uuid('Elige una cuenta'),
+});
+
 /**
- * Crea el token del atajo (sustituye al anterior, que deja de valer). Se devuelve una única vez:
+ * Crea un token para un atajo más (los anteriores siguen valiendo). Se devuelve una única vez:
  * en la base de datos solo queda su huella.
  */
-export async function createShortcutToken(accountId: string) {
+export async function createShortcutToken(name: string, accountId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { token: null, error: 'No autenticado' };
-  if (!z.string().uuid().safeParse(accountId).success) return { token: null, error: 'Elige una cuenta' };
+  const input = InputSchema.safeParse({ name, accountId });
+  if (!input.success) return { token: null, error: input.error.issues[0].message };
 
   try {
+    const { count, error: countError } = await supabase
+      .from('api_tokens')
+      .select('id', { count: 'exact', head: true });
+    if (countError) throw countError;
+    if ((count ?? 0) >= MAX_TOKENS) return { token: null, error: `Máximo ${MAX_TOKENS} atajos: revoca alguno` };
+
     const token = createToken();
     // RLS comprueba que la cuenta es del usuario.
-    const { error } = await supabase.from('api_tokens').upsert(
-      { user_id: user.id, account_id: accountId, token_hash: hashToken(token), created_at: new Date().toISOString(), last_used_at: null },
-      { onConflict: 'user_id' },
-    );
+    const { error } = await supabase.from('api_tokens').insert({
+      user_id: user.id,
+      name: input.data.name,
+      account_id: input.data.accountId,
+      token_hash: hashToken(token),
+    });
     if (error) throw error;
     return { token, error: null };
   } catch (err) {

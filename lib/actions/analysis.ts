@@ -18,9 +18,9 @@ export async function getSpendingAnalysis() {
 
     const { data: transactions, error: txError } = await fetchAll((from, to) => supabase
         .from('transactions')
-        .select('id, amount, type, category_id, transaction_date, shared_amount')
+        .select('id, amount, type, category_id, transaction_date, shared_amount, reimburses_id')
         .eq('user_id', user.id)
-        .eq('type', 'expense')
+        .in('type', ['expense', 'income'])
         .gte('transaction_date', startDate.toISOString())
         .lte('transaction_date', now.toISOString())
         .order('id')
@@ -36,5 +36,5 @@ export async function getSpendingAnalysis() {
         .select('*')
         .eq('user_id', user.id);
 
-    return { data: computeSpendingAnalysis(toAnalysisTransactions(transactions || []), categories || [], now) };
+    return { data: computeSpendingAnalysis(toAnalysisTransactions(transactions || []).filter(t => t.type === 'expense'), categories || [], now) };
 }

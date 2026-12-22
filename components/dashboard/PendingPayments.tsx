@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Loader2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, CreditCard, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { useDashboard } from '@/lib/DashboardContext';
+import { AccountPickerSheet, BankLogo } from '@/components/ui/account-picker-sheet';
+import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
+import CategoryIcon from '@/components/ui/CategoryIcon';
+import { cn, formatCurrency } from '@/lib/utils';
 import { matchCategoryFromText } from '@/lib/transactionSuggestions';
 import { findCategoryIdByName, guessCategoryName } from '@/lib/utils/importCategorization';
 import { parseAmount } from '@/lib/utils/importParsing';
@@ -19,14 +23,17 @@ type Pending = {
   card: string | null;
 };
 
-const input = 'w-full rounded-xl border border-border bg-muted px-3 py-2.5 text-sm text-foreground';
-
-function PendingCard({ item, onDone }: { item: Pending; onDone: (id: string) => void }) {
+function PendingCard({ item, onDone, onAccountChange }: {
+  item: Pending;
+  onDone: (id: string) => void;
+  onAccountChange: (id: string, accountId: string) => void;
+}) {
   const { accounts, categories, refreshData } = useDashboard();
   const [amount, setAmount] = useState(item.amount === null ? '' : Number(item.amount).toFixed(2).replace('.', ','));
   const [description, setDescription] = useState(item.description);
   const [date, setDate] = useState(item.transaction_date);
-  const [accountId, setAccountId] = useState(item.account_id ?? '');
+  const [chosenAccount, setChosenAccount] = useState(item.account_id ?? '');
+  const [pickingCategory, setPickingCategory] = useState(false);
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,6 +41,11 @@ function PendingCard({ item, onDone }: { item: Pending; onDone: (id: string) => 
   const suggested = (guessedName && findCategoryIdByName(categories, guessedName))
     || matchCategoryFromText(description, categories)?.id || '';
   const categoryId = chosenCategory ?? suggested;
+  const category = categories.find(c => c.id === categoryId);
+  // Una cuenta borrada o archivada no se ve en la lista: hay que elegir otra, no confirmar a ciegas.
+  const account = accounts.find(a => a.id === chosenAccount);
+  const accountId = account?.id ?? '';
+  const color = account?.banks?.color;
   const value = parseAmount(amount);
   const ready = !!accountId && !!date && value !== null && value > 0;
 
@@ -69,53 +81,125 @@ function PendingCard({ item, onDone }: { item: Pending; onDone: (id: string) => 
   };
 
   return (
-    <li className="bg-card rounded-2xl border border-border p-4 space-y-2.5">
-      <div className="flex gap-2">
-        <input aria-label="Concepto" value={description} onChange={e => setDescription(e.target.value)} className={input} />
-        <input
-          aria-label="Importe en euros"
-          inputMode="decimal"
-          placeholder="Importe"
-          value={amount}
-          onChange={e => setAmount(e.target.value)}
-          className={`${input} !w-28 text-right font-semibold tabular-nums ${value ? '' : 'border-amber-500/50'}`}
-        />
+    <li className="overflow-hidden rounded-3xl border border-border bg-card">
+      {/* Cabecera con la identidad de la cuenta: logo y color del banco. */}
+      <div
+        className={cn('flex items-center gap-3 border-b border-border px-4 py-3', !account && 'bg-amber-500/10')}
+        style={color ? { backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` } : undefined}
+      >
+        <BankLogo account={account} size="lg" />
+        <div className="flex-1 min-w-0">
+          <p className="truncate text-base font-bold text-foreground">{account?.name ?? 'Sin cuenta'}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {account ? account.banks?.name ?? 'Sin banco' : 'Elige con qué cuenta pagaste'}
+          </p>
+          {item.card && (
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <CreditCard className="w-3 h-3 shrink-0" />
+              <span className="truncate">{item.card}</span>
+            </p>
+          )}
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <select aria-label="Cuenta" value={accountId} onChange={e => setAccountId(e.target.value)} className={input}>
-          <option value="">Cuenta...</option>
-          {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </select>
-        <select aria-label="Categoría" value={categoryId} onChange={e => setChosenCategory(e.target.value)} className={input}>
-          <option value="">Sin categoría</option>
-          {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <input aria-label="Fecha" type="date" value={date} onChange={e => setDate(e.target.value)} className={input} />
-        <p className="self-center truncate text-xs text-muted-foreground">{item.card}</p>
+
+      <div className="space-y-3 p-4">
+        <div className="flex items-baseline justify-center gap-1">
+          <input
+            aria-label="Importe en euros"
+            inputMode="decimal"
+            placeholder="0,00"
+            value={amount}
+            onChange={e => setAmount(e.target.value)}
+            size={1}
+            style={{ fontSize: '2.25rem', width: `${Math.max(amount.length, 4)}ch` }} // inline: la regla anti-zoom de iOS fija 16px en los inputs
+            className="min-w-0 max-w-full bg-transparent text-right font-bold tabular-nums text-foreground outline-none placeholder:text-muted-foreground/50"
+          />
+          <span className="text-2xl font-bold text-muted-foreground">€</span>
+        </div>
+        {!(value && value > 0) && (
+          <p className="text-center text-xs font-medium text-amber-700 dark:text-amber-400">El atajo no envió el importe: escríbelo.</p>
+        )}
+
+        <div className="overflow-hidden rounded-2xl border border-border divide-y divide-border">
+          <label className="w-full flex items-center justify-between gap-3 px-3.5 py-3">
+            <span className="text-sm text-muted-foreground shrink-0">Concepto</span>
+            <input
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              className="min-w-0 flex-1 bg-transparent text-right text-sm font-semibold text-foreground outline-none"
+            />
+          </label>
+          <AccountPickerSheet
+            accounts={accounts}
+            value={accountId}
+            onValueChange={id => { setChosenAccount(id); onAccountChange(item.id, id); }}
+            label="Cuenta"
+            placeholder="Elegir cuenta"
+          />
+          <button type="button" onClick={() => setPickingCategory(true)} className="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left hover:bg-muted/60 transition-colors">
+            <span className="text-sm text-muted-foreground shrink-0">Categoría</span>
+            <span className="flex items-center gap-2 min-w-0">
+              {category ? (
+                <>
+                  <span
+                    className="flex w-6 h-6 shrink-0 items-center justify-center rounded-md"
+                    style={{ backgroundColor: category.color ? `${category.color}26` : 'var(--muted)' }}
+                  >
+                    <CategoryIcon name={category.icon} className="w-3.5 h-3.5" style={{ color: category.color || 'var(--muted-foreground)' }} />
+                  </span>
+                  <span className="truncate text-sm font-semibold text-foreground">{category.name}</span>
+                </>
+              ) : (
+                <span className="text-sm text-muted-foreground">Sin categoría</span>
+              )}
+              <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground" />
+            </span>
+          </button>
+          <label className="w-full flex items-center justify-between gap-3 px-3.5 py-3">
+            <span className="text-sm text-muted-foreground shrink-0">Fecha</span>
+            <input
+              type="date"
+              value={date}
+              onChange={e => setDate(e.target.value)}
+              className="bg-transparent text-right text-sm font-semibold text-foreground outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            onClick={confirm}
+            disabled={busy || !ready}
+            className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+            Confirmar
+          </button>
+          <button
+            onClick={discard}
+            disabled={busy}
+            aria-label="Descartar"
+            className="rounded-xl border border-border px-4 text-muted-foreground hover:text-rose-600"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
-      <div className="flex gap-2">
-        <button
-          onClick={confirm}
-          disabled={busy || !ready}
-          className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-          Confirmar
-        </button>
-        <button
-          onClick={discard}
-          disabled={busy}
-          aria-label="Descartar"
-          className="rounded-xl border border-border px-4 text-muted-foreground"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-      </div>
+
+      <CategoryPickerSheet
+        open={pickingCategory}
+        onClose={() => setPickingCategory(false)}
+        categories={categories}
+        selectedId={categoryId}
+        onSelect={setChosenCategory}
+      />
     </li>
   );
 }
 
 export default function PendingPayments() {
+  const { accounts } = useDashboard();
+  const [filter, setFilter] = useState<string | null>(null);
   const [items, setItems] = useState<Pending[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -138,6 +222,17 @@ export default function PendingPayments() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [load]);
 
+  const accountKey = (item: Pending) => accounts.find(a => a.id === item.account_id)?.id ?? '';
+  const keys = [...new Set((items ?? []).map(accountKey))];
+  // Si se confirma el último de la cuenta filtrada, se vuelve a ver todo.
+  const active = filter !== null && keys.includes(filter) ? filter : null;
+  const visible = (items ?? []).filter(i => active === null || accountKey(i) === active);
+  const total = visible.reduce((sum, i) => sum + Number(i.amount ?? 0), 0);
+  const chip = (selected: boolean) => cn(
+    'flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-xs font-semibold transition-colors',
+    selected ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-muted-foreground',
+  );
+
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
       <div className="max-w-xl mx-auto px-5 py-6 space-y-4">
@@ -156,9 +251,38 @@ export default function PendingPayments() {
             <Link href="/dashboard/configuracion" className="underline">Configuración → Atajos</Link>.
           </p>
         )}
-        <ul className="space-y-3">
-          {items?.map(item => (
-            <PendingCard key={item.id} item={item} onDone={id => setItems(prev => prev?.filter(i => i.id !== id) ?? [])} />
+        {keys.length > 1 && (
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-hide" role="group" aria-label="Filtrar por cuenta">
+            <button type="button" aria-pressed={active === null} onClick={() => setFilter(null)} className={cn(chip(active === null), 'pl-3')}>
+              Todas · {items?.length}
+            </button>
+            {keys.map(key => {
+              const account = accounts.find(a => a.id === key);
+              return (
+                <button key={key} type="button" aria-pressed={active === key} onClick={() => setFilter(key)} className={chip(active === key)}>
+                  <BankLogo account={account} size="sm" />
+                  {account?.name ?? 'Sin cuenta'} · {items?.filter(i => accountKey(i) === key).length}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {visible.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {visible.length === 1 ? '1 pago' : `${visible.length} pagos`} por confirmar ·{' '}
+            <span className="font-semibold tabular-nums text-foreground">{formatCurrency(total)}</span>
+          </p>
+        )}
+
+        <ul className="space-y-4">
+          {visible.map(item => (
+            <PendingCard
+              key={item.id}
+              item={item}
+              onDone={id => setItems(prev => prev?.filter(i => i.id !== id) ?? [])}
+              onAccountChange={(id, account_id) => { setFilter(null); setItems(prev => prev?.map(i => i.id === id ? { ...i, account_id } : i) ?? []); }}
+            />
           ))}
         </ul>
       </div>

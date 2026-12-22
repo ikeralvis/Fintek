@@ -14,6 +14,7 @@ import NotificationSettingsManager from './NotificationSettingsManager';
 import ShortcutsSettings from './ShortcutsSettings';
 import SecuritySettings from '@/components/security/SecuritySettings';
 import { cn } from '@/lib/utils';
+import { authErrorMessage } from '@/lib/authErrors';
 
 type Tab = 'account' | 'banks' | 'categories' | 'notifications' | 'shortcuts';
 
@@ -69,6 +70,9 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
+  // Con "secure password change" en Supabase, una sesión antigua pide un código enviado al correo.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
 
   const handleChangePassword = async () => {
     if (newPassword.length < 6) {
@@ -79,16 +83,33 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
       toast.error('Las contraseñas no coinciden');
       return;
     }
+    if (needsCode && !code.trim()) {
+      toast.error('Escribe el código que te hemos enviado');
+      return;
+    }
     setSavingPassword(true);
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const { error } = await supabase.auth.updateUser({ password: newPassword, ...(needsCode && { nonce: code.trim() }) });
+    if (error?.code === 'reauthentication_needed') {
+      const { error: sendError } = await supabase.auth.reauthenticate();
+      setSavingPassword(false);
+      if (sendError) {
+        toast.error(authErrorMessage(sendError, 'No se pudo enviar el código'));
+        return;
+      }
+      setNeedsCode(true);
+      toast.success('Te hemos enviado un código al correo');
+      return;
+    }
     setSavingPassword(false);
     if (error) {
-      toast.error('Error al cambiar la contraseña: ' + error.message);
+      toast.error(authErrorMessage(error, 'Error al cambiar la contraseña: ' + error.message));
       return;
     }
     toast.success('Contraseña actualizada');
     setNewPassword('');
     setConfirmPassword('');
+    setNeedsCode(false);
+    setCode('');
     setIsPasswordOpen(false);
   };
 
@@ -193,6 +214,22 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
                     className="w-full px-3.5 py-2.5 bg-muted/60 border border-border rounded-xl text-sm font-medium text-foreground placeholder-muted-foreground outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
+                {needsCode && (
+                  <div>
+                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                      Código del correo
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      autoComplete="one-time-code"
+                      onKeyDown={(e) => { if (e.key === 'Enter') handleChangePassword(); }}
+                      className="w-full px-3.5 py-2.5 bg-muted/60 border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={handleChangePassword}

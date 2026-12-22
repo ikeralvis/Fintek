@@ -1,5 +1,6 @@
 import webpush from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isPushEndpoint } from '@/lib/push/endpoint';
 
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
@@ -28,6 +29,7 @@ export async function sendPushToUser(adminClient: SupabaseClient, userId: string
   const body = JSON.stringify(payload);
 
   for (const sub of subs) {
+    if (!isPushEndpoint(sub.endpoint)) continue;
     try {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

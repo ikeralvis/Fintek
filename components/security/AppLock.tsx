@@ -5,6 +5,7 @@ import { Fingerprint, Loader2, Lock, LogOut, ShieldCheck, Eye, EyeOff } from 'lu
 import { toast } from 'sonner';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { createClient } from '@/lib/supabase/client';
+import { authErrorMessage } from '@/lib/authErrors';
 import {
   isBiometricAvailable, isSessionUnlocked, markHiddenNow, readLockConfig, registerBiometric,
   setLockPrompted, setSessionUnlocked, verifyBiometric, wasHiddenLongEnough, wasLockPrompted,
@@ -186,7 +187,7 @@ function LockScreen({
     });
     setBusy(false);
     if (authError) {
-      setError('Contraseña incorrecta');
+      setError(authErrorMessage(authError, 'No se pudo comprobar la contraseña'));
       setPassword('');
       turnstileRef.current?.reset();
       setCaptchaToken(null);

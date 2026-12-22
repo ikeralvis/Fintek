@@ -128,14 +128,14 @@ async function sendBudgetAndInvestmentAlerts(supabase: any) {
             const [{ data: budgets }, { data: categories }, { data: monthTx }] = await Promise.all([
                 supabase.from('budgets').select('*').eq('user_id', userId),
                 supabase.from('categories').select('*').eq('user_id', userId),
-                supabase.from('transactions').select('id, amount, type, category_id, transaction_date, shared_amount')
-                    .eq('user_id', userId).in('type', ['expense', 'transfer']).gte('transaction_date', monthStart),
+                supabase.from('transactions').select('id, amount, type, category_id, transaction_date, shared_amount, reimburses_id')
+                    .eq('user_id', userId).in('type', ['expense', 'income', 'transfer']).gte('transaction_date', monthStart),
             ]);
 
             if (budgets && budgets.length > 0 && categories) {
                 const spendingMap: Record<string, number> = {};
                 toAnalysisTransactions(monthTx || []).forEach((t: any) => {
-                    if (t.category_id) spendingMap[t.category_id] = (spendingMap[t.category_id] || 0) + t.amount;
+                    if (t.category_id && t.type !== 'income') spendingMap[t.category_id] = (spendingMap[t.category_id] || 0) + t.amount;
                 });
 
                 if (s.budget_alerts) {
@@ -158,13 +158,13 @@ async function sendBudgetAndInvestmentAlerts(supabase: any) {
                 if (s.ai_estimate_alerts) {
                     const { data: expenseHistory } = await fetchAll((from, to) => supabase
                         .from('transactions')
-                        .select('id, amount, type, category_id, transaction_date, shared_amount')
-                        .eq('user_id', userId).eq('type', 'expense')
+                        .select('id, amount, type, category_id, transaction_date, shared_amount, reimburses_id')
+                        .eq('user_id', userId).in('type', ['expense', 'income'])
                         .gte('transaction_date', analysisStart)
                         .order('id')
                         .range(from, to));
 
-                    const analysis = computeSpendingAnalysis(toAnalysisTransactions(expenseHistory || []), categories, now);
+                    const analysis = computeSpendingAnalysis(toAnalysisTransactions(expenseHistory || []).filter((t: any) => t.type === 'expense'), categories, now);
                     for (const c of analysis.categories as any[]) {
                         const budget = budgets.find((b: any) => b.category_id === c.categoryId && !b.is_savings);
                         if (budget && c.prediction > budget.amount) {

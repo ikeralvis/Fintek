@@ -203,8 +203,6 @@ Estas predicciones son siempre orientativas: no hay ninguna decisión automatiza
 - **Cookies**: solo la de sesión de Supabase Auth (técnica, sin consentimiento requerido). Sin analítica ni publicidad. Ver [Política de Cookies](https://fintek-app.vercel.app/cookies).
 - **RGPD**: identidad del responsable, base legal, encargados del tratamiento y derechos del usuario en la [Política de Privacidad](https://fintek-app.vercel.app/privacidad).
 
-Ver [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) para el detalle técnico.
-
 ---
 
 ## 🚢 Despliegue

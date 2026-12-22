@@ -227,7 +227,11 @@ export function periodCsv(transactions: StatTx[], categories: StatCategory[], st
   const rows = transactions
     .filter(t => t.transaction_date >= start && t.transaction_date.slice(0, 10) <= end)
     .sort((a, b) => a.transaction_date.localeCompare(b.transaction_date));
-  const esc = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const esc = (v: string) => {
+    // Excel ejecuta como fórmula lo que empieza así, y el concepto puede venir de un tercero.
+    const text = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+    return /[;"\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
   const typeLabel = { income: 'Ingreso', expense: 'Gasto', transfer: 'Transferencia' } as const;
   const lines = ['Fecha;Tipo;Categoría;Concepto;Importe'];
   for (const t of rows) {

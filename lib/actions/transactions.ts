@@ -210,7 +210,7 @@ export async function getTransactionStats(filters?: {
   try {
     let query = supabase
       .from('transactions')
-      .select('id, type, amount, shared_amount, reimburses_id')
+      .select('id, type, amount, category_id, transaction_date, shared_amount, reimburses_id')
       .eq('user_id', user.id)
       .not('type', 'eq', 'transfer'); // Exclude transfers from stats
 

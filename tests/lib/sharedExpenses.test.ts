@@ -26,7 +26,7 @@ describe('gastos compartidos', () => {
       tx({ id: 'ipad', type: 'expense', amount: 700, shared_amount: 300 }),
       tx({ id: 'vuelo', type: 'expense', amount: 945, shared_amount: 945 }),
       tx({ id: 'r1', type: 'income', amount: 300, reimburses_id: 'ipad' }),
-      tx({ id: 'sueldo', type: 'income', amount: 1500 }),
+      tx({ id: 'sueldo', type: 'income', amount: 1500, category_id: 'salary' }),
     ];
     const out = toAnalysisTransactions(txs);
     expect(out.map(t => [t.id, t.amount])).toEqual([['ipad', 400], ['sueldo', 1500]]);
@@ -36,7 +36,7 @@ describe('gastos compartidos', () => {
     const txs = [
       tx({ id: 'ipad', type: 'expense', amount: 700, shared_amount: 300 }),
       tx({ id: 'r1', type: 'income', amount: 300, reimburses_id: 'ipad' }),
-      tx({ id: 'sueldo', type: 'income', amount: 1500 }),
+      tx({ id: 'sueldo', type: 'income', amount: 1500, category_id: 'salary' }),
     ];
     const stats = computePeriodStats(toAnalysisTransactions(txs), [], 'month', new Date('2026-11-15'));
     expect(stats.expense).toBe(400);
@@ -74,5 +74,57 @@ describe('gastos compartidos', () => {
       .toEqual({ shared_amount: 0, reimburses_id: 'x' });
     // Al cambiar de tipo no se arrastran valores del otro.
     expect(sharedPayload('income', shared)).toEqual({ shared_amount: 0, reimburses_id: null });
+  });
+});
+
+describe('compensación por categoría', () => {
+  const amounts = (txs: StatTx[]) => toAnalysisTransactions(txs).map(t => [t.id, t.amount]);
+
+  it('un ingreso resta del gasto de su categoría y mes', () => {
+    expect(amounts([
+      tx({ id: 'g', type: 'expense', amount: 20, category_id: 'bizum' }),
+      tx({ id: 'i', type: 'income', amount: 15.1, category_id: 'bizum' }),
+    ])).toEqual([['g', 4.9]]);
+  });
+
+  it('si entra más de lo que sale, queda el ingreso sobrante', () => {
+    expect(amounts([
+      tx({ id: 'g1', type: 'expense', amount: 10 }),
+      tx({ id: 'g2', type: 'expense', amount: 10 }),
+      tx({ id: 'i', type: 'income', amount: 25 }),
+    ])).toEqual([['i', 5]]);
+  });
+
+  it('no mezcla categorías, meses ni movimientos sin categoría', () => {
+    const txs = [
+      tx({ id: 'g', type: 'expense', amount: 20 }),
+      tx({ id: 'otro', type: 'income', amount: 20, category_id: 'salary' }),
+      tx({ id: 'mes', type: 'income', amount: 20, transaction_date: '2026-10-31' }),
+      tx({ id: 'sin1', type: 'expense', amount: 5, category_id: null }),
+      tx({ id: 'sin2', type: 'income', amount: 5, category_id: null }),
+    ];
+    expect(toAnalysisTransactions(txs)).toEqual(txs);
+  });
+
+  it('aplicarlo dos veces no cambia el resultado', () => {
+    const once = toAnalysisTransactions([
+      tx({ id: 'g', type: 'expense', amount: 100, shared_amount: 40 }),
+      tx({ id: 'i', type: 'income', amount: 10 }),
+    ]);
+    expect(once.map(t => t.amount)).toEqual([50]);
+    expect(toAnalysisTransactions(once)).toEqual(once);
+  });
+});
+
+describe('devoluciones y reembolsos en la misma categoría', () => {
+  it('una devolución resta del gasto; el reembolso de un compartido no se resta otra vez', () => {
+    const out = toAnalysisTransactions([
+      tx({ id: 'ropa', type: 'expense', amount: 50 }),
+      tx({ id: 'devolucion', type: 'income', amount: 20 }),
+      tx({ id: 'cena', type: 'expense', amount: 40, shared_amount: 20 }),
+      tx({ id: 'reembolso', type: 'income', amount: 20, reimburses_id: 'cena' }),
+    ]);
+    expect(out.reduce((a, t) => a + Number(t.amount), 0)).toBe(50); // 30 de ropa + 20 de la cena
+    expect(out.every(t => t.type === 'expense')).toBe(true);
   });
 });

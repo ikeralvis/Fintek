@@ -49,3 +49,23 @@ export function parsePayment(body: unknown, now = new Date()): Payment | null {
     card: text(card, 60) || null,
   };
 }
+
+/** Lee el cuerpo sin pasar de `maxBytes`: devuelve null en cuanto se pasa, sin cargar el resto. */
+export async function readLimitedText(request: Request, maxBytes: number): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > maxBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}

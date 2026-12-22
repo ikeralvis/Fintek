@@ -4,6 +4,7 @@ import { toActionError } from '@/lib/actionError';
 
 import webpush from 'web-push';
 import { createClient } from '@/lib/supabase/server';
+import { isPushEndpoint } from '@/lib/push/endpoint';
 import { revalidatePath } from 'next/cache';
 
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
@@ -23,6 +24,8 @@ export async function subscribeToPush(subscription: PushSubscriptionJSON) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'No autenticado' };
+
+  if (!isPushEndpoint(subscription.endpoint)) return { error: 'Este navegador usa un servicio de avisos no admitido' };
 
   const { error } = await supabase.from('push_subscriptions').upsert(
     {
@@ -135,6 +138,7 @@ export async function sendTestPush() {
   let sent = 0;
   let status: number | undefined;
   for (const sub of subs) {
+    if (!isPushEndpoint(sub.endpoint)) continue;
     try {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },

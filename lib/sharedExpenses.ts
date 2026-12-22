@@ -29,23 +29,75 @@ export function netAmount(t: BaseTx): number {
 
 export const isReimbursement = (t: { type: string } & SharedFields) => t.type === 'income' && !!t.reimburses_id;
 
+type AnalysisTx = BaseTx & { category_id?: string | null; transaction_date?: string };
+
+const toCents = (v: number | string) => Math.round(Number(v) * 100);
+/** Grupo en el que ingresos y gastos se compensan. Sin categoría o sin fecha no se compensa nada. */
+const offsetKey = (t: AnalysisTx) =>
+  t.category_id && t.transaction_date ? `${t.category_id}:${t.transaction_date.slice(0, 7)}` : null;
+
 /**
- * Movimientos tal y como deben verse en cálculos de gasto/ingreso: los reembolsos desaparecen y
- * los gastos compartidos pasan a valer solo tu parte (los que quedan en 0 se quitan).
+ * Dentro de una categoría y un mes, los ingresos restan de los gastos (p. ej. Bizum enviado y
+ * recibido). Lo que se compensa desaparece de ambos lados; solo queda la diferencia.
  */
-export function toAnalysisTransactions<T extends BaseTx>(txs: T[]): T[] {
+function offsetByCategory<T extends AnalysisTx>(txs: T[]): T[] {
+  const totals = new Map<string, { income: number; expense: number }>();
+  for (const t of txs) {
+    const key = offsetKey(t);
+    if (!key || (t.type !== 'income' && t.type !== 'expense')) continue;
+    const sum = totals.get(key) ?? { income: 0, expense: 0 };
+    sum[t.type] += toCents(t.amount);
+    totals.set(key, sum);
+  }
+
+  const left = new Map<string, { income: number; expense: number }>();
+  for (const [key, { income, expense }] of totals) {
+    const offset = Math.min(income, expense);
+    if (offset > 0) left.set(key, { income: offset, expense: offset });
+  }
+  if (left.size === 0) return txs;
+
+  // Se reparte por fecha para que todas las pantallas reduzcan los mismos movimientos.
+  const reduced = new Map<T, number>();
+  const byDate = [...txs].sort((a, b) =>
+    (a.transaction_date ?? '').localeCompare(b.transaction_date ?? '') || a.id.localeCompare(b.id));
+  for (const t of byDate) {
+    const key = offsetKey(t);
+    const pool = key ? left.get(key) : undefined;
+    if (!pool || (t.type !== 'income' && t.type !== 'expense')) continue;
+    const cents = toCents(t.amount);
+    const used = Math.min(cents, pool[t.type]);
+    if (used === 0) continue;
+    pool[t.type] -= used;
+    reduced.set(t, (cents - used) / 100);
+  }
+
+  return txs.flatMap(t => {
+    const amount = reduced.get(t);
+    if (amount === undefined) return [t];
+    return amount > 0 ? [{ ...t, amount }] : [];
+  });
+}
+
+/**
+ * Movimientos tal y como deben verse en cálculos de gasto/ingreso: los reembolsos desaparecen, los
+ * gastos compartidos pasan a valer solo tu parte y, en cada categoría y mes, los ingresos compensan
+ * los gastos.
+ */
+export function toAnalysisTransactions<T extends AnalysisTx>(txs: T[]): T[] {
   const out: T[] = [];
   for (const t of txs) {
     if (isReimbursement(t)) continue;
     if (t.type === 'expense' && sharedPart(t) > 0) {
       const net = netAmount(t);
       if (net <= EPS) continue;
-      out.push({ ...t, amount: net });
+      // La parte de otros ya está descontada: no se vuelve a restar.
+      out.push({ ...t, amount: net, shared_amount: 0 });
     } else {
       out.push(t);
     }
   }
-  return out;
+  return offsetByCategory(out);
 }
 
 /** Estado de los campos de gasto compartido / reembolso en los formularios. */

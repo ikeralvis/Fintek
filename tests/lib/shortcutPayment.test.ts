@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
   owner: null as null | { id: string; user_id: string; account_id: string },
-  recent: [] as { amount: number | null; description: string; created_at: string }[],
+  recent: [] as { account_id: string; amount: number | null; description: string; created_at: string }[],
   inserted: [] as Record<string, unknown>[],
   pushes: [] as unknown[],
 }));
@@ -102,13 +102,18 @@ describe('POST /api/shortcuts/payment', () => {
   });
 
   it('no repite el mismo pago si el atajo dispara dos veces', async () => {
-    state.recent = [{ amount: 12.5, description: 'Mercadona', created_at: new Date().toISOString() }];
+    state.recent = [{ account_id: 'a1', amount: 12.5, description: 'Mercadona', created_at: new Date().toISOString() }];
     expect((await send({ amount: '12,50', merchant: 'Mercadona' })).status).toBe(200);
     expect(state.inserted).toHaveLength(0);
   });
 
+  it('no confunde pagos iguales de atajos con cuentas distintas', async () => {
+    state.recent = [{ account_id: 'a2', amount: 12.5, description: 'Mercadona', created_at: new Date().toISOString() }];
+    expect((await send({ amount: '12,50', merchant: 'Mercadona' })).status).toBe(201);
+  });
+
   it('tiene un tope diario', async () => {
-    state.recent = Array.from({ length: 100 }, (_, i) => ({ amount: i + 1, description: 'x', created_at: '2000-01-01T00:00:00Z' }));
+    state.recent = Array.from({ length: 100 }, (_, i) => ({ account_id: 'a1', amount: i + 1, description: 'x', created_at: '2000-01-01T00:00:00Z' }));
     expect((await send({ amount: 3, merchant: 'Bar' })).status).toBe(429);
   });
 });

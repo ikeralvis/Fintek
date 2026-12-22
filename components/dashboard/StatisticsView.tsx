@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { computePeriodStats, periodCsv, type CategoryRow, type PeriodType, type StatCategory, type StatTx } from '@/lib/statistics';
 import { useYearTransactions } from '@/lib/useYearTransactions';
-import { toAnalysisTransactions } from '@/lib/sharedExpenses';
+import { isReimbursement, toAnalysisTransactions } from '@/lib/sharedExpenses';
 import InternalMovesCard from '@/components/dashboard/stats/InternalMovesCard';
 import { cn, formatCurrency as fmt } from '@/lib/utils';
 
@@ -37,14 +37,16 @@ export default function StatisticsView({ transactions, accounts, categories, use
   const prevYear = getYear(periodType === 'month' ? subMonths(date, 1) : subYears(date, 1));
   const years = useMemo(() => [year, prevYear], [year, prevYear]);
   const extra = useYearTransactions(userId, years);
-  const all = useMemo(
-    () => [...toAnalysisTransactions(extra.transactions), ...transactions],
-    [extra.transactions, transactions],
-  );
+  const raw = useMemo(() => [...extra.transactions, ...transactions], [extra.transactions, transactions]);
+  const all = useMemo(() => toAnalysisTransactions(raw), [raw]);
 
   const stats = useMemo(() => computePeriodStats(all, categories, periodType, date), [all, categories, periodType, date]);
   // La revisión de traspasos solo mira el año que estás viendo (sin pedir nada más).
-  const yearTxs = useMemo(() => all.filter(t => t.transaction_date.startsWith(String(year))), [all, year]);
+  // Sin compensar: necesita los dos lados de cada traspaso para emparejarlos.
+  const yearTxs = useMemo(
+    () => raw.filter(t => !isReimbursement(t) && t.transaction_date.startsWith(String(year))),
+    [raw, year],
+  );
 
   const next = periodType === 'month' ? addMonths(date, 1) : addYears(date, 1);
   const canGoNext = !isAfter(periodType === 'month' ? startOfMonth(next) : startOfYear(next), new Date());

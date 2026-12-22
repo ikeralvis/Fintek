@@ -8,6 +8,7 @@ import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/auth/TurnstileWidget';
 import { setSessionUnlocked } from '@/lib/appLock';
+import { authErrorMessage } from '@/lib/authErrors';
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function RegisterForm() {
     } catch (err: any) {
       console.error('Register error:', err);
       // Mensaje genérico: evitar filtrar si el email ya existe (enumeración de usuarios)
-      setError('No se pudo crear la cuenta. Comprueba los datos e inténtalo de nuevo.');
+      setError(authErrorMessage(err, 'No se pudo crear la cuenta. Comprueba los datos e inténtalo de nuevo.'));
       // El token de Turnstile es de un solo uso.
       turnstileRef.current?.reset();
       setCaptchaToken(null);

@@ -13,9 +13,13 @@ export type PickerAccount = {
 };
 
 /** Logo del banco de la cuenta: imagen si la hay, si no sus iniciales sobre el color del banco. */
-export function BankLogo({ account, size = 'md' }: { account?: PickerAccount | null; size?: 'sm' | 'md' }) {
+export function BankLogo({ account, size = 'md' }: { account?: PickerAccount | null; size?: 'sm' | 'md' | 'lg' }) {
   const bank = account?.banks;
-  const box = size === 'sm' ? 'w-6 h-6 rounded-md text-[8px]' : 'w-9 h-9 rounded-xl text-[10px]';
+  const box = {
+    sm: 'w-6 h-6 rounded-md text-[8px]',
+    md: 'w-9 h-9 rounded-xl text-[10px]',
+    lg: 'w-12 h-12 rounded-2xl text-xs',
+  }[size];
   return (
     <span
       className={cn(box, 'flex items-center justify-center font-bold text-white shrink-0 overflow-hidden')}

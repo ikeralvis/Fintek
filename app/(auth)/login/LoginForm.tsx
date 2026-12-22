@@ -8,6 +8,8 @@ import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { createClient } from '@/lib/supabase/client';
 import { TurnstileWidget, TURNSTILE_SITE_KEY } from '@/components/auth/TurnstileWidget';
 import { setSessionUnlocked } from '@/lib/appLock';
+import { authErrorMessage, LEAKED_PASSWORD_WARNING } from '@/lib/authErrors';
+import { toast } from 'sonner';
 
 export default function LoginForm() {
   const router = useRouter();
@@ -37,12 +39,16 @@ export default function LoginForm() {
       if (data.user) {
         // Acaba de teclear la contraseña: no hace falta bloquear la app al entrar.
         setSessionUnlocked(true);
+        // Supabase deja entrar, pero avisa si la contraseña ya está filtrada.
+        if (data.weakPassword?.reasons.includes('pwned')) {
+          toast.warning(LEAKED_PASSWORD_WARNING, { duration: 15_000 });
+        }
         router.push('/dashboard');
         router.refresh();
       }
     } catch (err: any) {
       console.error('Login error:', err);
-      setError(err.message || 'Error al iniciar sesión. Verifica tus credenciales.');
+      setError(authErrorMessage(err, 'Error al iniciar sesión. Verifica tus credenciales.'));
       // El token de Turnstile es de un solo uso.
       turnstileRef.current?.reset();
       setCaptchaToken(null);

@@ -7,7 +7,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendPushToUser } from '@/lib/push/sendToUser';
-import { bearerToken, hashToken, parsePayment } from '@/lib/shortcutPayment';
+import { bearerToken, hashToken, parsePayment, readLimitedText } from '@/lib/shortcutPayment';
 
 const MAX_BODY = 2_000;
 const MAX_PER_DAY = 100;
@@ -21,8 +21,8 @@ export async function POST(request: Request) {
   const token = bearerToken(request.headers.get('authorization'));
   if (!token) return reply(401, 'Token no válido');
 
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return reply(413, 'Petición demasiado grande');
+  const raw = await readLimitedText(request, MAX_BODY);
+  if (raw === null) return reply(413, 'Petición demasiado grande');
 
   try {
     // service_role se salta RLS: todo lo que sigue se filtra por el dueño del token.
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const now = Date.now();
     const { data: recent, error: recentError } = await supabase
       .from('pending_transactions')
-      .select('amount, description, created_at')
+      .select('account_id, amount, description, created_at')
       .eq('user_id', owner.user_id)
       .gte('created_at', new Date(now - 86_400_000).toISOString())
       .order('created_at', { ascending: false })
@@ -56,6 +56,8 @@ export async function POST(request: Request) {
 
     const repeated = recent?.some(r =>
       now - Date.parse(r.created_at) < REPEAT_WINDOW_MS &&
+      // Con varios atajos, dos pagos iguales desde cuentas distintas son dos pagos.
+      r.account_id === owner.account_id &&
       (r.amount === null ? null : Number(r.amount)) === payment.amount &&
       r.description === payment.description);
     if (repeated) return reply(200, 'Ese pago ya estaba apuntado');

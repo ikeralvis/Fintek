@@ -5,8 +5,8 @@ import StatisticsView from './StatisticsView';
 import type { StatTx } from '@/lib/statistics';
 
 export default function StatisticsPageClient() {
-  // Gastos compartidos a su parte y sin reembolsos: las estadísticas reflejan lo que gastas tú.
-  const { analysisTransactions: transactions, accounts, categories, userId } = useDashboard();
+  // Sin tratar: StatisticsView las compensa junto a las de años anteriores.
+  const { transactions, accounts, categories, userId } = useDashboard();
 
   return (
     <StatisticsView
