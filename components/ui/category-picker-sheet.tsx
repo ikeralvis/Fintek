@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Search, X } from 'lucide-react';
@@ -85,6 +86,8 @@ function CategoryPickerSheetInner({ onClose, categories, selectedId, onSelect, f
     }, SELECT_FEEDBACK_MS);
   };
 
+  useKeyboardInset();
+
   const frequentCategories = useMemo(
     () => frequentIds.map(id => categories.find(c => c.id === id)).filter((c): c is Category => !!c),
     [frequentIds, categories]
@@ -114,7 +117,7 @@ function CategoryPickerSheetInner({ onClose, categories, selectedId, onSelect, f
       />
 
       <div
-        className="pointer-events-none fixed inset-0 z-[110] flex items-end justify-center sm:items-center"
+        className="pointer-events-none fixed inset-x-0 top-[var(--vvt,0px)] z-[110] flex h-[var(--vvh,100dvh)] items-end justify-center sm:items-center"
         style={{ padding: '0.75rem', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
       <DialogPrimitive.Content
@@ -123,7 +126,8 @@ function CategoryPickerSheetInner({ onClose, categories, selectedId, onSelect, f
         onOpenAutoFocus={(e) => e.preventDefault()}
         className="pointer-events-auto relative flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-strong outline-none"
         style={{
-          height: 'min(68dvh, 36rem)',
+          // El 100% es lo visible: con el teclado fuera, el selector cabe entero encima.
+          height: 'min(68dvh, 36rem, 100%)',
           opacity: visible ? 1 : 0,
           transform: visible ? 'translateY(0) scale(1)' : 'translateY(28px) scale(0.96)',
           transformOrigin: 'bottom center',

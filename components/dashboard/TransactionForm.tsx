@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Check, ChevronDown, ChevronUp, ChevronRight, Landmark } from 'lucide-react';
@@ -44,6 +45,7 @@ type Props = {
 
 export default function TransactionForm({ accounts: accountsProp, categories: categoriesProp }: Props) {
   const router = useRouter();
+  useKeyboardInset();
   const supabase = createClient();
   const { transactions, accounts: ctxAccounts, categories: ctxCategories, refreshData } = useDashboard();
   const accounts = (accountsProp ?? ctxAccounts) as Account[];
@@ -295,7 +297,7 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-x-hidden bg-background animate-slide-up sm:static sm:h-auto sm:max-h-[90dvh] sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:shadow-strong">
+    <div className="fixed inset-x-0 top-[var(--vvt,0px)] z-[100] flex h-[var(--vvh,100dvh)] flex-col overflow-x-hidden bg-background animate-slide-up sm:static sm:h-auto sm:max-h-[90dvh] sm:overflow-hidden sm:rounded-3xl sm:border sm:border-border sm:shadow-strong">
       {success && (
         <TransactionSuccess
           amount={parsedAmount}

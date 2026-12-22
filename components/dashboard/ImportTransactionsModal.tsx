@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import {
     X, Upload, AlertCircle, ChevronRight, ChevronLeft, Trash2, Check, FileSpreadsheet,
     ArrowLeftRight, RotateCcw, Ban, Sparkles
@@ -85,6 +86,7 @@ const needsReview = (p: TransactionPreview) =>
 export default function ImportTransactionsModal({ accounts, categories, onClose, onImportSuccess, allAccounts }: Props) {
     const supabase = createClient();
     const destinationAccounts = allAccounts || accounts;
+    useKeyboardInset();
     const [step, setStep] = useState<1 | 2 | 3>(1);
     const [selectedAccountId, setSelectedAccountId] = useState(accounts[0]?.id || '');
     const [loading, setLoading] = useState(false);
@@ -382,10 +384,10 @@ export default function ImportTransactionsModal({ accounts, categories, onClose,
     const activeCount = previews.filter(p => !p.skip).length;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center">
+        <div className="fixed inset-x-0 top-[var(--vvt,0px)] z-[100] flex h-[var(--vvh,100dvh)] items-end md:items-center justify-center">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-            <div className="relative w-full max-w-lg md:max-w-3xl mx-0 md:mx-4 bg-card rounded-t-2xl md:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="relative w-full max-w-lg md:max-w-3xl mx-0 md:mx-4 bg-card rounded-t-2xl md:rounded-2xl max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
                 {/* Header */}
                 <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0">
                     <div>

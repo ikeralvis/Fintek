@@ -16,7 +16,7 @@
 ## Teclado del móvil
 
 - `app/globals.css` fuerza `font-size: 16px` en campos por debajo de 768 px (evita el zoom de iOS). Para uno mayor: `style={{ fontSize }}`.
-- Para hojas pegadas abajo, `useKeyboardInset` publica `--kb` y `--vvh`. `Dialog` ya lo usa.
+- iOS ignora `interactive-widget`: toda pantalla o hoja `fixed` con campos usa `useKeyboardInset`, que mientras se escribe publica `--kb`, `--vvh` y `--vvt`. Ya lo usan `Dialog`, `TransactionForm`, `CategoryPickerSheet` e `ImportTransactionsModal`.
 
 ## PWA
 
