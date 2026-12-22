@@ -113,7 +113,7 @@ export default function SharedExpenseFields({ type, amount, value, onChange, tra
         checked={value.reimbursement}
         onClick={() => onChange({ ...value, reimbursement: !value.reimbursement, reimbursesId: '' })}
         label="Es un reembolso"
-        hint="Devuelve parte de un gasto compartido; no cuenta como ingreso"
+        hint="Devuelve un gasto compartido; solo lo que sobre cuenta como ingreso"
       />
       {value.reimbursement && (
         <div className="border-t border-border p-2">

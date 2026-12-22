@@ -128,3 +128,20 @@ describe('devoluciones y reembolsos en la misma categoría', () => {
     expect(out.every(t => t.type === 'expense')).toBe(true);
   });
 });
+
+describe('reembolso con dinero de más', () => {
+  const run = (...txs: StatTx[]) => toAnalysisTransactions(txs).map(t => [t.id, t.amount]);
+  const compra = tx({ id: 'compra', type: 'expense', amount: 12.7, shared_amount: 12.7 });
+  const bizum = tx({ id: 'bizum', type: 'expense', amount: 7.5, category_id: 'bizum' });
+
+  it('solo el sobrante cuenta como ingreso y compensa su categoría', () => {
+    const reembolso = tx({ id: 'r', type: 'income', amount: 13, category_id: 'bizum', reimburses_id: 'compra' });
+    expect(run(compra, reembolso, bizum)).toEqual([['bizum', 7.2]]);
+  });
+
+  it('con varios pagos, sobra únicamente lo que pasa del total', () => {
+    const r1 = tx({ id: 'r1', type: 'income', amount: 10, reimburses_id: 'compra' });
+    const r2 = tx({ id: 'r2', type: 'income', amount: 5, reimburses_id: 'compra', transaction_date: '2026-11-11' });
+    expect(run(compra, r2, r1)).toEqual([['r2', 2.3]]);
+  });
+});

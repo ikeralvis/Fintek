@@ -5,7 +5,8 @@
  *    el importe completo (el saldo de la cuenta cuadra con el banco), pero tu gasto real es
  *    `amount - shared_amount`.
  *  - Un ingreso con `reimburses_id` es el reembolso de un gasto compartido: entra en la cuenta
- *    pero no es un ingreso "real", así que no cuenta en estadísticas.
+ *    pero no es un ingreso "real", así que no cuenta en estadísticas. Solo cuenta lo que te
+ *    devuelvan de más sobre la parte de otros.
  *
  * Funciones puras: las usan Estadísticas, Presupuestos, Inicio y Avisos.
  */
@@ -80,14 +81,41 @@ function offsetByCategory<T extends AnalysisTx>(txs: T[]): T[] {
 }
 
 /**
- * Movimientos tal y como deben verse en cálculos de gasto/ingreso: los reembolsos desaparecen, los
- * gastos compartidos pasan a valer solo tu parte y, en cada categoría y mes, los ingresos compensan
+ * Lo cobrado de más: por cada reembolso, lo que pasa de la parte de otros de su gasto (se llena por
+ * orden de fecha). Si el gasto no está entre los movimientos, no se puede saber y no hay sobrante.
+ */
+function reimbursementSurplus<T extends AnalysisTx>(txs: T[]): Map<T, number> {
+  const pending = new Map<string, number>();
+  for (const t of txs) if (t.type === 'expense') pending.set(t.id, toCents(sharedPart(t)));
+
+  const surplus = new Map<T, number>();
+  const byDate = txs.filter(isReimbursement).sort((a, b) =>
+    (a.transaction_date ?? '').localeCompare(b.transaction_date ?? '') || a.id.localeCompare(b.id));
+  for (const t of byDate) {
+    const left = pending.get(t.reimburses_id!);
+    if (left === undefined) continue;
+    const cents = toCents(t.amount);
+    pending.set(t.reimburses_id!, Math.max(0, left - cents));
+    if (cents > left) surplus.set(t, (cents - left) / 100);
+  }
+  return surplus;
+}
+
+/**
+ * Movimientos tal y como deben verse en cálculos de gasto/ingreso: de los reembolsos solo queda lo
+ * cobrado de más, los gastos compartidos pasan a valer solo tu parte y, en cada categoría y mes, los ingresos compensan
  * los gastos.
  */
 export function toAnalysisTransactions<T extends AnalysisTx>(txs: T[]): T[] {
+  const surplus = reimbursementSurplus(txs);
   const out: T[] = [];
   for (const t of txs) {
-    if (isReimbursement(t)) continue;
+    if (isReimbursement(t)) {
+      const extra = surplus.get(t);
+      // Lo de más es un ingreso corriente de su categoría.
+      if (extra) out.push({ ...t, amount: extra, reimburses_id: null });
+      continue;
+    }
     if (t.type === 'expense' && sharedPart(t) > 0) {
       const net = netAmount(t);
       if (net <= EPS) continue;
