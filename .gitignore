@@ -41,10 +41,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local env files
-.env.local
-.env*.local
+# configuración local de asistentes y editores (puede llevar identificadores del proyecto)
+.mcp.json
+.claude/settings.json
+.claude/settings.local.json
+.claude/launch.json
 
-#sql files
-/migrations
-.sql
+# grafo local de graphify
+graphify-out/
