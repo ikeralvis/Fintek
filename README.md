@@ -122,43 +122,12 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 📂 Estructura del proyecto
+## 📚 Documentación
 
-```
-Fintek/
-├── app/
-│   ├── (auth)/                # Login y registro
-│   ├── (legal)/                # Privacidad, aviso legal, cookies
-│   ├── api/                    # Cron jobs, auth callback
-│   ├── dashboard/               # App autenticada (noindex)
-│   │   ├── analisis/            # Análisis predictivo
-│   │   ├── cuentas/             # Cuentas bancarias
-│   │   ├── inversiones/         # Portfolio
-│   │   ├── presupuestos/        # Presupuestos
-│   │   ├── suscripciones/       # Pagos recurrentes
-│   │   ├── transacciones/       # CRUD de movimientos
-│   │   └── configuracion/       # Bancos, categorías, notificaciones
-│   ├── sitemap.ts / robots.ts   # SEO
-│   ├── opengraph-image.tsx      # Imagen OG generada
-│   └── page.tsx                 # Landing pública
-├── components/
-│   ├── dashboard/                # Widgets, formularios, listas
-│   ├── landing/                   # Landing page
-│   ├── analysis/                  # Componentes de análisis IA
-│   └── ui/                        # Componentes UI genéricos (shadcn-style)
-├── lib/
-│   ├── actions/                   # Server Actions
-│   ├── supabase/                  # Clientes Supabase (server/client)
-│   └── utils/                      # Motor de análisis, helpers
-├── scripts/
-│   └── generate-icons.mjs          # Genera favicon/app-icon desde el logo
-├── tests/                          # Unitarios e integración (Vitest)
-├── docs/                            # Documentación adicional
-├── schema.sql                       # Esquema de base de datos
-├── secure_tables.sql                 # Políticas RLS
-├── proxy.ts                          # Middleware (sesión + rutas protegidas)
-└── next.config.ts                     # Cabeceras de seguridad, CSP
-```
+- [SPEC.md](SPEC.md): qué hace la app y con qué reglas.
+- [docs/ROADMAP_PRODUCTO.md](docs/ROADMAP_PRODUCTO.md): qué falta.
+- [docs/agents/arquitectura.md](docs/agents/arquitectura.md): carpetas y flujo de datos.
+- [DESIGN.md](DESIGN.md): diseño visual.
 
 ---
 
@@ -173,24 +142,6 @@ Fintek/
 | `npm run typecheck` | Verificación de tipos con TypeScript |
 | `npm run test` | Tests con Vitest |
 | `npm run test:coverage` | Tests con cobertura |
-
----
-
-## 🔬 Motor de análisis predictivo
-
-Fintek incluye un motor de forecasting financiero propio que combina:
-
-1. **Weighted Moving Average (WMA)** — prioriza los datos recientes
-2. **Regresión lineal (OLS)** — detecta tendencias direccionales
-3. **Modelo híbrido** — pondera ambos según la volatilidad (coeficiente de variación)
-4. **Detección de anomalías** — avisa cuando el gasto actual supera lo esperado
-
-```typescript
-const result = forecaster.predict(historyValues, currentSpending);
-// { prediction: 450.50, trend: 'increasing', confidence: 'high' }
-```
-
-Estas predicciones son siempre orientativas: no hay ninguna decisión automatizada que afecte al usuario sin su intervención.
 
 ---
 

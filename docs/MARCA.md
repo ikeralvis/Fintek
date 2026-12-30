@@ -1,7 +1,7 @@
 # Fintek: propuesta de nombre y logo (borrador)
 
 Fecha: 30 de diciembre de 2026. **Nada decidido ni aplicado.** No se ha registrado ni comprado nada.
-Acompaña a [DIRECCION_VISUAL.md](DIRECCION_VISUAL.md).
+Acompaña a [DESIGN.md](../DESIGN.md).
 
 ## Recomendación: **Vueltas**
 
@@ -49,10 +49,60 @@ y **Sisa** («sisar» es hurtar).
 - `.es`: solo se miraron los DNS; confírmalo en un registrador.
 - Usuarios en redes sociales.
 
+## Segunda ronda: nombres con más personalidad
+
+Vueltas gustaba, pero no sonaba único. Estos tiran de juego de palabras o son inventados.
+Dominios con el mismo criterio que arriba.
+
+| Nombre | Juego | Apps o marcas parecidas | `.com` | `.app` | `.es` |
+|---|---|---|---|---|---|
+| **Sobrao** | «Ir sobrado» de dinero | No encontré ninguna (hay «Quanto Sobra», en Brasil) | cogido | cogido | sin DNS |
+| **Sóbralo** (`sobralo`) | Sobra + «lógralo» | No encontré ninguna | **libre** | **libre** | sin DNS |
+| **Cuadly** | Cuadrar + *-ly* | No encontré ninguna | cogido | **libre** | cogido |
+| **Guitly** | Guita + *-ly* | No encontré ninguna (salen apps de guitarra) | cogido | **libre** | sin DNS |
+| **Sobly** | Sobra + *-ly* | Ninguna exacta; muy cerca de Subly y sobi, apps de gastos | cogido | **libre** | sin DNS |
+| **Ya Sobra** (`yasobra`) | «Ya sobra dinero» | Sin buscar | **libre** | **libre** | sin DNS |
+| **Doughi** | *Dough*, pasta en inglés | Sin buscar | cogido | **libre** | sin DNS |
+
+Descartados en esta ronda: **Zaldo** ([ya es una app de finanzas](https://workspace.google.com/marketplace/app/zaldo/243367250792)),
+**Monisy** ([igual](https://play.google.com/store/apps/details?id=com.monisy.app)),
+**Loopi** ([control de suscripciones](https://apps.apple.com/td/app/loopi-track-subscriptions/id6736386836)) y
+**Pastly** (demasiado cerca de Pastizal y Pasta & Guita).
+
+## Tercera ronda: inventados y elegantes, de guía y control
+
+Lo que gusta: nombres inventados o palabras serenas (como Emma, Copilot, Margen o Neto) que evoquen ayuda,
+control y guía. La jerga suena vulgar y no se quieren nombres ya usados en tecnología.
+
+| Nombre | Qué evoca | Apps o marcas parecidas | `.com` | `.app` | `.es` |
+|---|---|---|---|---|---|
+| **Norvia** | Norte + vía | No encontré ninguna | cogido | cogido (`getnorvia.app` libre) | cogido |
+| **Guiora** | Guía + hora u oro | No encontré ninguna | cogido | **libre** | sin DNS |
+| **Nortely** | Norte + *-ly* | No encontré ninguna | cogido | **libre** | sin DNS |
+| **Nivela** | Poner las cuentas a nivel | No encontré ninguna | cogido | **libre** | cogido |
+| **Timón** | Llevar el rumbo | No encontré ninguna | cogido | cogido | cogido |
+
+Descartados: **Vera** (ya hay [una asistente de finanzas con IA](https://globalfintechseries.com/artificial-intelligence/vera-launches-as-the-ai-friend-who-wont-side-eye-your-spending/)),
+**Nortia** (hay [una app de finanzas](https://apps.apple.com/mx/app/nortia/id6446412342)), **Cuentora** (cerca de
+Cuéntica, software de contabilidad), **Sora** y **Prisma** (marcas tecnológicas).
+
+## Cuarta ronda: onomatopeyas
+
+El sonido de un pago hecho, como el aviso de Apple Pay.
+
+| Nombre | Sonido | Apps o marcas parecidas | `.com` | `.app` | `.es` |
+|---|---|---|---|---|---|
+| **Plinly** | ¡Plin! + *-ly* | No encontré ninguna exacta (hay Planly y Pinly, de otra cosa) | cogido | **libre** | sin DNS |
+| **Tilinly** | ¡Tilín!, la campanilla de la caja | No encontré ninguna | **libre** | **libre** | sin DNS |
+| **Plim** | ¡Plim! | [PLIM](https://apps.apple.com/bo/app/plim-clinic/id6502586612?l=en-GB), pago a plazos en Reino Unido | cogido | cogido | sin DNS |
+| **Pling** | ¡Pling! | Sin buscar | cogido | cogido | sin DNS |
+
+Descartado: **Plin**, que es [el sistema de pagos entre móviles de los bancos de Perú](https://www.bbva.pe/blog/billetera-digital/que-es-plin.html).
+
 ## Logo: 3 ideas
 
 Los tres son SVG originales, sin texto. El azul es provisional: el azul de acento sigue
-[por decidir](DIRECCION_VISUAL.md#por-decidir) y A y B funcionan también en blanco y negro.
+[por decidir](../DESIGN.md#dirección-en-estudio-sin-aplicar) y A y B funcionan también en blanco y negro.
 Para verlos, guarda cada bloque como `.svg` y ábrelo en el navegador.
 
 ### A. La moneda que vuelve (recomendado)
@@ -99,6 +149,15 @@ pero es la menos propia (se parece a logos de pagos con dos círculos) y pierde 
   <circle cx="306" cy="296" r="118" fill="#fff" fill-opacity="0.55" stroke="#fff" stroke-width="8"/>
 </svg>
 ```
+
+## Logos por nombre
+
+Tres bocetos para Plinly, Tilinly, Plim, Norvia y Guiora, con la dirección clara, azul y de esquinas grandes:
+
+![Quince bocetos de logo, tres por nombre](marca-logos.svg)
+
+Son bocetos: el texto usa la fuente del sistema, no un logotipo dibujado, y no se ha comprobado que ningún
+símbolo se parezca a una marca ya registrada.
 
 ## Si se aprueba
 

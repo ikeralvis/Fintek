@@ -2,8 +2,6 @@
 
 El aspecto: qué color, forma y movimiento usar. Qué componente usar está en [docs/agents/componentes.md](docs/agents/componentes.md) y la disposición por tamaño de pantalla en [docs/agents/responsive-pwa.md](docs/agents/responsive-pwa.md).
 
-Hay un rediseño en estudio, sin aplicar: [docs/DIRECCION_VISUAL.md](docs/DIRECCION_VISUAL.md).
-
 **Carácter**: sobrio y neutro (zinc), acento monocromo, como una app de iOS. El color solo se usa cuando significa algo. Es una herramienta de uso diario: primero leer cifras, sin adornos.
 
 ## Color
@@ -47,3 +45,26 @@ Superficie: `border border-border bg-card`, con `shadow-soft` como mucho (`Card`
 ## Ojo
 
 `app/globals.css` fuerza con `!important` el color primario en todo `button[type="submit"]`. Un envío con otro aspecto necesita `type="button"`.
+
+## Dirección en estudio (sin aplicar)
+
+Todo lo anterior es lo que manda. Esto es hacia dónde se quiere mover el aspecto.
+
+Referencias: [Zentra](https://dribbble.com/shots/26446179-Dashboard-for-payment-and-business-analytics), [panel con agente de IA](https://dribbble.com/shots/27326449-AI-Agent-Dashboard-for-payment-business-analytics) y, sin ver porque piden sesión, [Revolut](https://mobbin.com/apps/revolut-ios-28b2d970-a05d-4509-99dd-83d47dbc3a16/aa23fa4c-2ecb-4027-b126-335f9fcd86b1/ui-elements) y [Rocket Money](https://mobbin.com/apps/rocket-money-web-0b210b21-3e66-4675-a014-35f09f8bdeae/df7a58d4-6f89-442b-b57e-f8c578d410e5/screens) («muy nuestro estilo»).
+
+- Fondo gris muy claro; tarjetas casi blancas con borde fino y sombra mínima.
+- Esquinas grandes (20–24 px en tarjetas); píldoras en filtros, etiquetas y botones de icono.
+- Base neutra con un azul protagonista; verde y rosa para estados. Degradados suaves solo en una o dos tarjetas.
+- Gráficos con rayado diagonal y el elemento elegido en color sólido.
+- Cristal solo en lo que flota sobre los datos.
+- Cifras muy grandes con etiqueta pequeña y gris.
+- Botón principal oscuro con algo de relieve; secundarios blancos con borde.
+
+Hoy se ve plana, probablemente porque fondo y tarjeta son casi iguales, el borde es muy tenue, los radios pequeños y hay poco contraste entre cifras y etiquetas.
+
+**Cómo aplicarlo:** primero los tokens de `app/globals.css`, después las piezas comunes (`Card`, `Button`, `Modal`, `Segmented`, `PageHeader`) y los gráficos (`chart.tsx`), probando en Inicio antes de extenderlo.
+
+**Por decidir:** azul de acento o seguir monocromo; en qué tarjeta va un degradado; cómo queda en oscuro.
+
+Nombre y logo: [docs/MARCA.md](docs/MARCA.md).
+

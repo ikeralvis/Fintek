@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" font-family="Segoe UI Variable Display, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF3FF"/><stop offset="1" stop-color="#D3DEFF"/></linearGradient></defs>
+<rect width="1200" height="1600" fill="#F3F4F7"/>
+<rect x="20" y="16" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(123,42) scale(.85)"><rect width="200" height="200" rx="48" fill="#2F6BFF"/><circle cx="100" cy="76" r="34" fill="#fff" /><path d="M62 132 Q100 156 138 132" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" /><path d="M36 148 Q100 196 164 148" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/></g>
+<text x="208" y="272" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plinly</text>
+<text x="208" y="300" text-anchor="middle" font-size="17" fill="#8A909C">A · Moneda que cae</text>
+<rect x="412" y="16" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(515,42) scale(.85)"><rect width="200" height="200" rx="48" fill="#111418"/><path d="M68 58 V160" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" /><circle cx="116" cy="94" r="36" fill="#2F6BFF" /><circle cx="116" cy="94" r="13" fill="#fff" /></g>
+<text x="600" y="272" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plinly</text>
+<text x="600" y="300" text-anchor="middle" font-size="17" fill="#8A909C">B · P moneda</text>
+<rect x="804" y="16" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(907,42) scale(.85)"><rect width="200" height="200" rx="48" fill="url(#g)"/><circle cx="92" cy="112" r="46" fill="#2F6BFF" /><path d="M138 74 L158 52" fill="none" stroke="#111418" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M108 46 L112 30" fill="none" stroke="#111418" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M158 106 L176 102" fill="none" stroke="#111418" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="992" y="272" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plinly</text>
+<text x="992" y="300" text-anchor="middle" font-size="17" fill="#8A909C">C · Destello</text>
+<rect x="20" y="336" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(123,362) scale(.85)"><rect width="200" height="200" rx="48" fill="#2F6BFF"/><path d="M54 130 C54 70 74 50 100 50 C126 50 146 70 146 130 Z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><circle cx="100" cy="162" r="15" fill="#B9FF66" /></g>
+<text x="208" y="592" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">tilinly</text>
+<text x="208" y="620" text-anchor="middle" font-size="17" fill="#8A909C">A · Campanilla</text>
+<rect x="412" y="336" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(515,362) scale(.85)"><rect width="200" height="200" rx="48" fill="url(#g)"/><path d="M92 46 V128 Q92 156 126 154" fill="none" stroke="#2F6BFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" /><path d="M62 82 H124" fill="none" stroke="#2F6BFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" /><circle cx="146" cy="64" r="17" fill="#111418" /></g>
+<text x="600" y="592" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">tilinly</text>
+<text x="600" y="620" text-anchor="middle" font-size="17" fill="#8A909C">B · T</text>
+<rect x="804" y="336" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(907,362) scale(.85)"><rect width="200" height="200" rx="48" fill="#111418"/><circle cx="100" cy="100" r="22" fill="#fff" /><path d="M62 62 A54 54 0 0 0 62 138" fill="none" stroke="#2F6BFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" /><path d="M138 62 A54 54 0 0 1 138 138" fill="none" stroke="#2F6BFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="992" y="592" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">tilinly</text>
+<text x="992" y="620" text-anchor="middle" font-size="17" fill="#8A909C">C · Tintineo</text>
+<rect x="20" y="656" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(123,682) scale(.85)"><rect width="200" height="200" rx="48" fill="#2F6BFF"/><circle cx="100" cy="100" r="22" fill="#fff" /><circle cx="100" cy="100" r="48" fill="none" stroke="#fff" stroke-width="12" opacity=".65"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff" stroke-width="8" opacity=".3"/></g>
+<text x="208" y="912" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plim</text>
+<text x="208" y="940" text-anchor="middle" font-size="17" fill="#8A909C">A · Gota</text>
+<rect x="412" y="656" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(515,682) scale(.85)"><rect width="200" height="200" rx="48" fill="url(#g)"/><path d="M70 48 V164" fill="none" stroke="#111418" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /><circle cx="112" cy="90" r="44" fill="#2F6BFF" fill-opacity=".85"/><circle cx="132" cy="108" r="32" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width="4"/></g>
+<text x="600" y="912" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plim</text>
+<text x="600" y="940" text-anchor="middle" font-size="17" fill="#8A909C">B · Cristal</text>
+<rect x="804" y="656" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(907,682) scale(.85)"><rect width="200" height="200" rx="48" fill="#111418"/><path d="M100 38 C108 80 120 92 162 100 C120 108 108 120 100 162 C92 120 80 108 38 100 C80 92 92 80 100 38 Z" fill="#B9FF66" stroke="#B9FF66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="992" y="912" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">plim</text>
+<text x="992" y="940" text-anchor="middle" font-size="17" fill="#8A909C">C · Chispa</text>
+<rect x="20" y="976" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(123,1002) scale(.85)"><rect width="200" height="200" rx="48" fill="#111418"/><path d="M58 150 V62 L142 138 V66" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /><circle cx="142" cy="44" r="15" fill="#2F6BFF" /></g>
+<text x="208" y="1232" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">norvia</text>
+<text x="208" y="1260" text-anchor="middle" font-size="17" fill="#8A909C">A · Camino</text>
+<rect x="412" y="976" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(515,1002) scale(.85)"><rect width="200" height="200" rx="48" fill="#2F6BFF"/><path d="M100 36 L140 150 L100 126 L60 150 Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="600" y="1232" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">norvia</text>
+<text x="600" y="1260" text-anchor="middle" font-size="17" fill="#8A909C">B · Rumbo</text>
+<rect x="804" y="976" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(907,1002) scale(.85)"><rect width="200" height="200" rx="48" fill="url(#g)"/><path d="M46 160 C46 100 154 120 154 58" fill="none" stroke="#2F6BFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" /><circle cx="154" cy="50" r="22" fill="#111418" /><circle cx="46" cy="160" r="10" fill="#2F6BFF" /></g>
+<text x="992" y="1232" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">norvia</text>
+<text x="992" y="1260" text-anchor="middle" font-size="17" fill="#8A909C">C · Vía</text>
+<rect x="20" y="1296" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(123,1322) scale(.85)"><rect width="200" height="200" rx="48" fill="#2F6BFF"/><path d="M136 86 A38 38 0 1 0 136 87 M136 56 V126 Q136 162 98 162 Q82 162 70 154" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" /><circle cx="98" cy="86" r="11" fill="#B9FF66" /></g>
+<text x="208" y="1552" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">guiora</text>
+<text x="208" y="1580" text-anchor="middle" font-size="17" fill="#8A909C">A · g minúscula</text>
+<rect x="412" y="1296" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(515,1322) scale(.85)"><rect width="200" height="200" rx="48" fill="#111418"/><circle cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="16"/><path d="M100 38 A62 62 0 0 1 162 100" fill="none" stroke="#2F6BFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><circle cx="100" cy="100" r="24" fill="#fff" /></g>
+<text x="600" y="1552" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">guiora</text>
+<text x="600" y="1580" text-anchor="middle" font-size="17" fill="#8A909C">B · Faro</text>
+<rect x="804" y="1296" width="376" height="300" rx="32" fill="#fff"/>
+<g transform="translate(907,1322) scale(.85)"><rect width="200" height="200" rx="48" fill="url(#g)"/><path d="M54 112 L100 68 L146 112" fill="none" stroke="#2F6BFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" /><path d="M54 154 L100 110 L146 154" fill="none" stroke="#2F6BFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/></g>
+<text x="992" y="1552" text-anchor="middle" font-size="44" font-weight="700" letter-spacing="-1.5" fill="#111418">guiora</text>
+<text x="992" y="1580" text-anchor="middle" font-size="17" fill="#8A909C">C · Guía</text>
+</svg>

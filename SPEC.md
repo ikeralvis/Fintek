@@ -1,6 +1,6 @@
 # Fintek: qué hace y con qué reglas
 
-Comportamiento del producto. Cómo está montado: [docs/agents/arquitectura.md](docs/agents/arquitectura.md). Lo que falta: [docs/ROADMAP_PRODUCTO.md](docs/ROADMAP_PRODUCTO.md).
+Qué hace la app hoy. Cómo está montado: [docs/agents/arquitectura.md](docs/agents/arquitectura.md). Lo que falta: [docs/ROADMAP_PRODUCTO.md](docs/ROADMAP_PRODUCTO.md).
 
 ## Límites
 
@@ -23,6 +23,15 @@ Comportamiento del producto. Cómo está montado: [docs/agents/arquitectura.md](
 - **Viajes**: enlazan movimientos existentes sin modificarlos; su gasto sigue las reglas de arriba.
 - **Patrimonio**: los saldos pasados no se guardan, se reconstruyen (cabecera de `lib/netWorth.ts`).
 
+## Pantallas y funciones
+
+- **Inicio**: disponible del mes, ritmo de gasto (acumulado frente al mismo día del mes anterior y categorías principales), avisos, presupuestos, objetivos, próximos 7 días y cuentas. Cada bloque se oculta o reordena, y se recuerda en el dispositivo.
+- **Pagos fijos**: calendario del mes, filtro por tipo, reparto mensual y previsión de seis meses. Cada frecuencia se pasa a su equivalente mensual; los pausados no cuentan; los cobros anteriores al próximo solo salen desde el alta. Un gasto marcado como «no es suscripción» no suma en el total de suscripciones (`lib/paymentSchedule.ts`).
+- **Estadísticas**: mes o año, qué categorías han cambiado, gasto hormiga, comercios y días de la semana; exporta PDF, CSV o imagen.
+- **Viajes**: resumen, diario por días y calendario; el resumen se comparte como imagen, generada en el dispositivo.
+- **Preferencias**: sugerencias de categoría sí o no, reglas «el concepto contiene X → categoría Y» y detección de traspasos mal registrados (margen de días, palabras y categorías excluidas). Se guardan en `user_preferences`.
+- **Avisos**: campana en Inicio y notificaciones push opcionales.
+
 ## Automatismos
 
 Crons diarios (`vercel.json`):
@@ -34,6 +43,6 @@ Atajo de Apple Pay: crea un pago **pendiente**; hasta que lo confirmas no existe
 
 Importación: es todo o nada, repetirla no duplica y los posibles duplicados los decides tú.
 
-## Pantallas
+## Rutas
 
 La lista de secciones está en `lib/navigation.ts`. Cada una es `app/dashboard/<ruta>/`. Además: `pendientes/`, landing, login y textos legales.

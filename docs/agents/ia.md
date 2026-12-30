@@ -65,11 +65,22 @@ La IA como argumento de venta. El código calcula y detecta; el modelo explica y
 
 | Idea | Qué haría |
 |---|---|
-| Estadísticas con sustancia | Una tarjeta «Lo que ha cambiado»: qué sube, qué baja y por qué, con los movimientos que lo explican |
+| Explicar los cambios | A la tarjeta «Qué ha cambiado» de Estadísticas, añadirle el porqué con los movimientos que lo explican |
 | Detectar cosas | Cargos duplicados, suscripciones que suben, gastos fuera de lo habitual, pagos recurrentes sin registrar |
 | Categorías nuevas | Proponer una cuando muchos gastos parecidos caen en «Otros» o mezclados |
 | Crear movimientos | Escribir o dictar «12 € de cena ayer» y revisar el borrador |
 | Revisar presupuestos | Cuáles se van a pasar, cuáles están mal dimensionados y qué importe proponer |
+
+## Leer capturas y extractos
+
+1. Eliges capturas de la app del banco; el móvil las reduce y las envía al servidor (ruta de API: una Server Action admite 1 MB por defecto).
+2. El modelo devuelve `fecha`, `concepto`, `importe` y `signo` en formato fijo, sabiendo la fecha de hoy (las capturas dicen «Hoy» u omiten el año).
+3. Entran en la revisión de importación; los duplicados se comparan por importe y fecha (±2 días), porque las capturas se solapan. Si se ve el saldo, se contrasta para detectar filas que faltan.
+4. Nada se guarda sin confirmar.
+
+Para esto y para categorizar basta un modelo pequeño (hoy, Claude Haiku 5.5). Antes de decidir, probar con 20–30 capturas reales y contar aciertos. Sin IA cabe OCR en el móvil, a cambio de mantener reglas por banco.
+
+Al categorizar, por capas: reglas, lo aprendido de tus correcciones y, solo para el resto, un lote a la IA con **tus** categorías. En Android la PWA puede recibir imágenes desde «Compartir»; en iPhone no.
 
 ## Orden de construcción
 
