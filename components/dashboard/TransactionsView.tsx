@@ -330,7 +330,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
             {/* Header */}
-            <div className="sticky top-0 z-30 glass-nav border-b px-5 py-4">
+            <div className="sticky top-0 z-30 md:max-lg:static glass-nav border-b px-5 py-4">
                 <div className="max-w-6xl mx-auto">
                     <div className="flex items-center justify-between mb-4">
                         <h1 className="text-xl font-bold text-foreground">Transacciones</h1>

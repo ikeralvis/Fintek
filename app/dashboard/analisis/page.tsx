@@ -28,7 +28,7 @@ export default async function AnalysisPage() {
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
             {/* Header */}
-            <div className="sticky top-0 z-20 glass-nav border-b">
+            <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b">
                 <div className="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
                     <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors">
                         <ArrowLeft className="w-5 h-5 text-foreground" />

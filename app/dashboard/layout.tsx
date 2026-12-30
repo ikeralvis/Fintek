@@ -4,7 +4,8 @@ import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { fetchAll } from '@/lib/supabase/fetchAll';
 import { redirect } from 'next/navigation';
-import DashboardNav from '@/components/layout/DashboardNav';
+import SideNav from '@/components/layout/SideNav';
+import TopNav from '@/components/layout/TopNav';
 import BottomNav from '@/components/layout/BottomNav';
 import PullToRefresh from '@/components/layout/PullToRefresh';
 import CommandSearch from '@/components/dashboard/CommandSearch';
@@ -128,11 +129,9 @@ export default async function DashboardLayout({
       hasPassword={providers.includes('email')}
       serverLocked={serverLocked}
     >
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
-      <DashboardNav
-        userName={user.user_metadata?.name}
-        userEmail={user.email}
-      />
+    <div className="min-h-screen bg-background pb-24 md:pb-0 md:pt-20 lg:pt-0 lg:pl-[var(--sidenav,15rem)]">
+      <SideNav userName={user.user_metadata?.name} userEmail={user.email} />
+      <TopNav />
       <Suspense fallback={<DashboardShellFallback />}>
         <DashboardData userId={user.id}>{children}</DashboardData>
       </Suspense>

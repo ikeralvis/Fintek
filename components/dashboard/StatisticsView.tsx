@@ -80,7 +80,7 @@ export default function StatisticsView({ transactions, accounts, categories, use
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 glass-nav border-b px-5 py-3">
+      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver">
             <ArrowLeft className="w-5 h-5 text-foreground" />

@@ -99,7 +99,7 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 glass-nav border-b px-5 py-4">
+      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <button onClick={() => router.back()} className="-ml-2 rounded-xl p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
             <ArrowLeft className="h-5 w-5" />

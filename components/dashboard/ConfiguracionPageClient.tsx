@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import {
   Building2, Tag, User, LogOut, Keyboard, Bell, Sun, Moon, Laptop,
-  Check, Loader2, KeyRound, ChevronDown, Smartphone,
+  Check, Loader2, KeyRound, ChevronDown, ChevronRight, ArrowLeft, Smartphone,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -18,12 +20,12 @@ import { authErrorMessage } from '@/lib/authErrors';
 
 type Tab = 'account' | 'banks' | 'categories' | 'notifications' | 'shortcuts';
 
-const TABS: { id: Tab; label: string; icon: typeof User }[] = [
-  { id: 'account', label: 'Perfil', icon: User },
-  { id: 'banks', label: 'Bancos', icon: Building2 },
-  { id: 'categories', label: 'Categorías', icon: Tag },
-  { id: 'notifications', label: 'Notificaciones', icon: Bell },
-  { id: 'shortcuts', label: 'Atajos', icon: Smartphone },
+const SECTIONS: { id: Tab; label: string; hint: string; icon: typeof User }[] = [
+  { id: 'account', label: 'Perfil y seguridad', hint: 'Nombre, contraseña, bloqueo y tema', icon: User },
+  { id: 'banks', label: 'Bancos', hint: 'Tus entidades y sus logos', icon: Building2 },
+  { id: 'categories', label: 'Categorías', hint: 'Nombres, iconos y colores', icon: Tag },
+  { id: 'notifications', label: 'Notificaciones', hint: 'Qué avisos recibes', icon: Bell },
+  { id: 'shortcuts', label: 'Atajos de Apple Pay', hint: 'Tus tarjetas y sus tokens', icon: Smartphone },
 ];
 
 const THEME_OPTIONS = [
@@ -41,10 +43,14 @@ type Props = {
 };
 
 export default function ConfiguracionPageClient({ user, userId, banks, categories, notificationSettings }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>('account');
+  // La sección va en la URL para que «atrás» funcione en el móvil. Sin sección: la lista.
+  const requested = useSearchParams().get('seccion');
+  const section = SECTIONS.find(x => x.id === requested);
+  // En pantallas anchas siempre hay contenido al lado de la lista.
+  const activeTab: Tab = section?.id ?? 'account';
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // El tema solo se conoce en el cliente.
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const supabase = createClient();
 
   // --- Nombre de perfil ---
@@ -114,26 +120,48 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
   };
 
   return (
-    <div className="space-y-5">
-      {/* Tab bar */}
-      <div className="flex gap-1 bg-muted rounded-xl p-1 overflow-x-auto scrollbar-hide">
-        {TABS.map(tab => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
-                activeTab === tab.id ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+    <>
+      <header className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
+        <div className="mx-auto grid max-w-5xl grid-cols-[2.25rem_1fr_2.25rem] items-center">
+          <Link
+            href={section ? '/dashboard/configuracion' : '/dashboard'}
+            aria-label={section ? 'Volver a Configuración' : 'Volver al inicio'}
+            className="-ml-2 rounded-xl p-2 transition-colors hover:bg-muted md:invisible"
+          >
+            <ArrowLeft className="h-5 w-5 text-foreground" />
+          </Link>
+          <h1 className="truncate text-center text-lg font-semibold text-foreground">
+            <span className="md:hidden">{section?.label ?? 'Configuración'}</span>
+            <span className="hidden md:inline">Configuración</span>
+          </h1>
+        </div>
+      </header>
 
+      <div className="mx-auto max-w-5xl px-5 py-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-6">
+        <nav aria-label="Secciones de configuración" className={cn('md:block', section && 'hidden')}>
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-card">
+            {SECTIONS.map(({ id, label, hint, icon: Icon }) => (
+              <li key={id}>
+                <Link
+                  href={`/dashboard/configuracion?seccion=${id}`}
+                  aria-current={activeTab === id ? 'page' : undefined}
+                  className={cn('flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors active:bg-muted', activeTab === id ? 'md:bg-muted' : 'md:hover:bg-muted/50')}
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground md:bg-background">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">{label}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{hint}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground md:hidden" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className={cn('min-w-0 space-y-5 md:block', !section && 'hidden')}>
       {activeTab === 'account' && (
         <div className="space-y-5">
           {/* Avatar + datos de perfil */}
@@ -334,6 +362,8 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
       {activeTab === 'notifications' && (
         <NotificationSettingsManager initialSettings={notificationSettings} />
       )}
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
