@@ -70,7 +70,7 @@ aprender de tus correcciones y poder ocultar las que vienen de fábrica.
 **Limpieza pendiente** cuando todo sea configurable: listas fijas de `lib/transactionSuggestions.ts` e
 `importCategorization.ts`, descartes en `localStorage` y componentes sin uso ([catálogo](agents/componentes.md)).
 
-**Estadísticas** se ve pobre: falta comparar con otros periodos y decir qué ha cambiado y por qué (ver las ideas de IA en
+**Estadísticas** ya compara como con como y dice qué categorías han cambiado. Falta lo que necesita IA (ver
 [agents/ia.md](agents/ia.md)).
 
 ## 4. Importación sencilla
@@ -93,12 +93,10 @@ Otras ideas de comodidad en el móvil: [ROADMAP_MOVIL.md](ROADMAP_MOVIL.md#comod
 
 **Pagos automáticos**
 
-- Portada con el total del mes en grande y cuánto queda por cobrar.
-- Línea de tiempo del mes con los logos en su día; al tocar un día, sus cobros.
-- Tarjetas con el color de cada servicio, coste anual y aviso de subida de precio.
+Ya tiene calendario del mes, lista animada, reparto en anillo y previsión de seis meses. Falta:
+
+- Aviso de subida de precio.
 - Detectar suscripciones en tu historial y ofrecer darlas de alta.
-- Movimiento contenido: entrada escalonada y transición entre lista y calendario, respetando
-  «reducir movimiento».
 
 **Estadísticas**
 

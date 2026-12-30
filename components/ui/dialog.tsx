@@ -42,6 +42,11 @@ const DialogContent = React.forwardRef<
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      onOpenAutoFocus={e => {
+        if (!window.matchMedia('(pointer: coarse)').matches) return;
+        e.preventDefault();
+        (e.currentTarget as HTMLElement | null)?.focus();
+      }}
       className={cn(
         // Mobile: bottom sheet nativo (iOS) que entra deslizando desde abajo.
         // Desktop (sm+): diálogo centrado clásico con zoom + fade sutil.

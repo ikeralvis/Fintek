@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { ColorSwatches } from '@/components/ui/color-swatches';
 import { Modal } from '@/components/ui/modal';
+import { SelectSheet } from '@/components/ui/select-sheet';
 
 export type Bank = {
   id: string;
@@ -98,19 +99,17 @@ export default function BankDialog({ open, onClose, bank, banks, userId, onSaved
     >
       <form id="bank-form" onSubmit={submit} className="space-y-5">
         <div className="space-y-2">
-          <label htmlFor="bank-preset" className="block text-sm font-semibold text-foreground">Banco</label>
-          <select
-            id="bank-preset"
-            value={preset}
-            onChange={e => {
-              setLogo(LOGOS[e.target.value] ?? '');
-              if (e.target.value) setName(e.target.value);
-            }}
-            className={FIELD}
-          >
-            <option value="">Otro banco</option>
-            {Object.keys(LOGOS).map(key => <option key={key} value={key}>{key}</option>)}
-          </select>
+          <p className="text-sm font-semibold text-foreground">Banco</p>
+            <SelectSheet
+              title="Banco"
+              triggerClassName="h-12"
+              value={preset}
+              onValueChange={key => {
+                setLogo(LOGOS[key] ?? '');
+                if (key) setName(key);
+              }}
+              options={[{ value: '', label: 'Otro banco' }, ...Object.keys(LOGOS).map(key => ({ value: key, label: key }))]}
+            />
           <input aria-label="Nombre del banco" value={name} onChange={e => setName(e.target.value)} placeholder="Nombre del banco" className={FIELD} />
         </div>
 

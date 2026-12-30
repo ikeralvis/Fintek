@@ -23,20 +23,13 @@ Se están buscando más referencias.
 - **Botones:** el principal, oscuro y con algo de relieve; los secundarios, blancos con borde.
 - **IA:** caja de preguntar dentro de la tarjeta del gráfico y una franja con el resumen del día.
 
-## Suscripciones
+## Pagos fijos
 
-Referencia favorita: [SubsDay](https://subsday.appps.od.ua/) ([App Store](https://apps.apple.com/ua/app/subsday-subscription-calendar/id6743316600)).
-También gustan [Rema](https://getrema.app/), [Subsigo](https://apps.apple.com/es/app/subsigo-subscription-manager/id6762444472) y [SubManager](https://submanager.app/).
+La idea central: un **calendario del mes** con el logo de cada pago en su día y, encima, una sola cifra grande. Debajo, una tarjeta por pago (logo, nombre, cuándo toca e importe).
 
-Lo que comparten: un **calendario del mes como pieza central**, con el logo de cada pago en su día, y encima una sola cifra enorme.
-SubsDay añade un anillo por categorías con previsión; Subsigo, «lo que queda este mes» (ingresos, menos suscripciones, menos otros gastos).
+Hecho: calendario navegable, filtro por tipo, lista animada, reparto mensual en anillo y previsión de seis meses. Los cálculos de fechas están en `lib/paymentSchedule.ts`.
 
-- Una tarjeta por pago, separadas: logo grande, nombre, fecha con «en 4 días» y precio a la derecha.
-- Total del mes muy grande arriba.
-- Mini calendario con los logos en el día de cada cobro.
-- Añadir desde una rejilla de servicios conocidos.
-- Fondo con un degradado difuminado del color de la marca; botón principal en píldora con sombra de su color.
-
+Ideas pendientes: «lo que queda este mes» (ingresos menos pagos y gastos) y añadir desde una rejilla de servicios también con la lista llena.
 ## Por qué hoy se ve plana
 
 Hipótesis, a comprobar con una pantalla de prueba: fondo y tarjeta casi del mismo blanco, borde muy tenue,

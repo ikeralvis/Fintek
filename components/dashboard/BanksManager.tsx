@@ -79,7 +79,7 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
             {banks.map((bank) => (
               <div
                 key={bank.id}
-                className="flex items-center justify-between p-5 rounded-2xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-all group"
+                className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-border bg-card hover:border-primary/30 hover:shadow-sm transition-all group"
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div
@@ -92,26 +92,20 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
                       <Building2 className="w-5 h-5" />
                     )}
                   </div>
-                  {/*
-                   * El logo de la mayoría de bancos ES un logotipo con el nombre incluido
-                   * (wordmark): repetir el nombre al lado es una etiqueta duplicada. Solo se
-                   * muestra el nombre en texto cuando no hay logo (fallback con icono genérico).
-                   */}
-                  {!bank.logo_url && (
-                    <span className="font-semibold text-foreground truncate">{bank.name}</span>
-                  )}
+                  <span className="truncate font-semibold text-foreground">{bank.name}</span>
                 </div>
 
                 <div className="flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                   <button
                     onClick={() => openDialog(bank)}
                     className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
-                    title={bank.logo_url ? bank.name : undefined}
+                    aria-label={`Editar ${bank.name}`}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDeleteBank(bank.id, bank.name)}
+                    aria-label={`Eliminar ${bank.name}`}
                     className="p-2 hover:bg-accent-500/10 rounded-lg text-accent-600 dark:text-accent-400 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />

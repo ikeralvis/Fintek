@@ -34,3 +34,5 @@ Fecha: 30 de diciembre de 2026. Antes de crear un modal, mira aquí si ya existe
 5. ~~Base común de selectores (`ui/picker-sheet.tsx`).~~ Hecho para cuenta y opciones; categoría y país conservan la suya.
 
 Cada entidad tiene **un** formulario. Crear y editar son el mismo componente.
+
+En pantallas táctiles, al abrir un modal no se enfoca ningún control (lo hace `DialogContent`), para que no salten solos el teclado o un desplegable.

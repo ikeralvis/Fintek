@@ -6,7 +6,7 @@ import {
   Check, Loader2, KeyRound, ChevronDown, ChevronRight, Smartphone, SlidersHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -51,6 +51,16 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
   const section = SECTIONS.find(x => x.id === requested);
   // En pantallas anchas siempre hay contenido al lado de la lista.
   const activeTab: Tab = section?.id ?? 'account';
+  // Las secciones ya abiertas se quedan montadas para no perder lo que se ha cambiado en ellas.
+  const [visited, setVisited] = useState<Tab[]>([activeTab]);
+  if (!visited.includes(activeTab)) setVisited([...visited, activeTab]);
+  const router = useRouter();
+  // Todos los datos ya están aquí: se cambia la URL al momento y el servidor se refresca por detrás.
+  const goTo = (id?: Tab) => {
+    window.history.pushState(null, '', id ? `/dashboard/configuracion?seccion=${id}` : '/dashboard/configuracion');
+    window.scrollTo(0, 0);
+    router.refresh();
+  };
   const { theme, setTheme } = useTheme();
   // El tema solo se conoce en el cliente.
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
@@ -126,7 +136,7 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
     <>
       <PageHeader
         title={<><span className="md:hidden">{section?.label ?? 'Configuración'}</span><span className="hidden md:inline">Configuración</span></>}
-        back={section ? '/dashboard/configuracion' : '/dashboard'}
+        back={section ? () => goTo() : '/dashboard'}
         backLabel={section ? 'Volver a Configuración' : 'Volver al inicio'}
         hideBackOnDesktop
       />
@@ -139,6 +149,11 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
                 <Link
                   href={`/dashboard/configuracion?seccion=${id}`}
                   aria-current={activeTab === id ? 'page' : undefined}
+                  onClick={e => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    goTo(id);
+                  }}
                   className={cn('flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors active:bg-muted', activeTab === id ? 'md:bg-muted' : 'md:hover:bg-muted/50')}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground md:bg-background">
@@ -156,7 +171,8 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
         </nav>
 
         <div className={cn('min-w-0 space-y-5 md:block', !section && 'hidden')}>
-      {activeTab === 'account' && (
+      {visited.includes('account') && (
+        <div hidden={activeTab !== 'account'}>
         <div className="space-y-5">
           {/* Avatar + datos de perfil */}
           <div className="bg-primary text-primary-foreground rounded-2xl p-5 flex items-center gap-4">
@@ -315,11 +331,17 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
             </button>
           </form>
         </div>
+        </div>
       )}
 
-      {activeTab === 'shortcuts' && <ShortcutsSettings />}
+      {visited.includes('shortcuts') && (
+        <div hidden={activeTab !== 'shortcuts'}>
+        <ShortcutsSettings />
+        </div>
+      )}
 
-      {activeTab === 'banks' && (
+      {visited.includes('banks') && (
+        <div hidden={activeTab !== 'banks'}>
         <section className="bg-card rounded-2xl border border-border/60 overflow-hidden">
           <div className="flex items-center gap-3 p-5 border-b border-border/60">
             <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center">
@@ -334,9 +356,11 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
             <BanksManager initialBanks={banks} userId={userId} />
           </div>
         </section>
+        </div>
       )}
 
-      {activeTab === 'categories' && (
+      {visited.includes('categories') && (
+        <div hidden={activeTab !== 'categories'}>
         <section className="bg-card rounded-2xl border border-border/60 overflow-hidden">
           <div className="flex items-center gap-3 p-5 border-b border-border/60">
             <div className="w-9 h-9 bg-amber-500/10 rounded-xl flex items-center justify-center">
@@ -351,12 +375,19 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
             <CategoriesManager initialCategories={categories} userId={userId} />
           </div>
         </section>
+        </div>
       )}
 
-      {activeTab === 'preferences' && <PreferencesSettings categories={categories} />}
+      {visited.includes('preferences') && (
+        <div hidden={activeTab !== 'preferences'}>
+        <PreferencesSettings categories={categories} />
+        </div>
+      )}
 
-      {activeTab === 'notifications' && (
+      {visited.includes('notifications') && (
+        <div hidden={activeTab !== 'notifications'}>
         <NotificationSettingsManager initialSettings={notificationSettings} />
+        </div>
       )}
         </div>
       </div>

@@ -110,14 +110,20 @@ export function ListSkeleton() {
 export function SettingsSkeleton() {
   return (
     <Shell>
-      {[1, 2].map(g => (
-        <div key={g} className="space-y-2">
-          <Skeleton className="h-3 w-20" />
-          <div className="bg-card rounded-xl border border-border overflow-hidden">
-            {[1, 2, 3].map(i => <Row key={i} withIcon={false} />)}
-          </div>
-        </div>
-      ))}
+      <div className="bg-card rounded-2xl border border-border overflow-hidden md:max-w-md">
+        {[1, 2, 3, 4, 5, 6].map(i => <Row key={i} />)}
+      </div>
+    </Shell>
+  );
+}
+
+/** Pagos automáticos: cifra, calendario y lista. */
+export function PaymentsSkeleton() {
+  return (
+    <Shell>
+      <Skeleton className="h-24 rounded-3xl" />
+      <Skeleton className="h-80 rounded-3xl" />
+      {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 rounded-2xl" />)}
     </Shell>
   );
 }

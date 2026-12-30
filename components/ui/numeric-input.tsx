@@ -181,8 +181,8 @@ export const NumericInput = React.forwardRef<HTMLInputElement, NumericInputProps
           disabled={disabled}
           className={cn(
             'flex h-10 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-sm text-foreground shadow-none transition-colors tabular-nums placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent disabled:cursor-not-allowed disabled:opacity-50',
-            layout === 'absolute' && currencySymbol && 'pr-9',
-            className
+            className,
+            layout === 'absolute' && currencySymbol && 'pr-9'
           )}
           {...props}
         />
