@@ -59,6 +59,18 @@ Plan sin implementar (30 de diciembre de 2026). Léelo antes de construir el asi
 | Categorizar importaciones | Un lote, solo lo que no resuelvan las reglas, eligiendo entre tus categorías |
 | Chatbots externos (MCP) | Última fase: OAuth por usuario, solo lectura, revocable desde Ajustes |
 
+## Ideas pedidas, fuera del chat
+
+La IA como argumento de venta. El código calcula y detecta; el modelo explica y propone; nada se guarda sin que confirmes.
+
+| Idea | Qué haría |
+|---|---|
+| Estadísticas con sustancia | Una tarjeta «Lo que ha cambiado»: qué sube, qué baja y por qué, con los movimientos que lo explican |
+| Detectar cosas | Cargos duplicados, suscripciones que suben, gastos fuera de lo habitual, pagos recurrentes sin registrar |
+| Categorías nuevas | Proponer una cuando muchos gastos parecidos caen en «Otros» o mezclados |
+| Crear movimientos | Escribir o dictar «12 € de cena ayer» y revisar el borrador |
+| Revisar presupuestos | Cuáles se van a pasar, cuáles están mal dimensionados y qué importe proponer |
+
 ## Orden de construcción
 
 1. `get_context`, `get_balances`, `search_transactions`, `summarize_spending`, con tests de que un usuario no ve datos de otro.

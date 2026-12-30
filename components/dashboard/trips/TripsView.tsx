@@ -1,5 +1,7 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -48,9 +50,11 @@ export default function TripsView({ initialTab }: { initialTab: TripsTab }) {
   const ready = state.status === 'ready' && !loadingHistory;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-32 pt-6 md:px-6 md:pb-10">
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Viajes</h1>
+    <>
+    <PageHeader
+      title="Viajes"
+      back={null}
+      action={
         <button
           type="button"
           onClick={() => setCreating(true)}
@@ -59,8 +63,9 @@ export default function TripsView({ initialTab }: { initialTab: TripsTab }) {
         >
           <Plus className="h-4 w-4" /> Nuevo viaje
         </button>
-      </header>
-
+      }
+    />
+    <div className="mx-auto max-w-5xl px-4 pb-32 pt-4 md:px-6 md:pb-10">
       {state.status === 'error' && <LoadError missingTable={state.missingTable} onRetry={reload} />}
 
       {state.status !== 'error' && !ready && (
@@ -72,16 +77,15 @@ export default function TripsView({ initialTab }: { initialTab: TripsTab }) {
       )}
 
       {ready && summaries.length === 0 && (
-        <div className="rounded-3xl border border-border bg-card px-6 py-14 text-center">
-          <Plane className="mx-auto h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
-          <p className="mt-4 text-base font-semibold text-foreground">Aún no hay viajes</p>
-          <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
-            Pon destino y fechas, y elige qué pagos fueron del viaje para saber cuánto te costó.
-          </p>
-          <button type="button" onClick={() => setCreating(true)} className="mt-5 min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">
+        <EmptyState
+          icon={Plane}
+          title="Aún no hay viajes"
+          description="Pon destino y fechas, y elige qué pagos fueron del viaje para saber cuánto te costó."
+        >
+          <button type="button" onClick={() => setCreating(true)} className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">
             Crear el primero
           </button>
-        </div>
+        </EmptyState>
       )}
 
       {ready && summaries.length > 0 && (
@@ -106,6 +110,7 @@ export default function TripsView({ initialTab }: { initialTab: TripsTab }) {
 
       {creating && <TripFormDialog onClose={() => setCreating(false)} onSave={create} />}
     </div>
+    </>
   );
 }
 

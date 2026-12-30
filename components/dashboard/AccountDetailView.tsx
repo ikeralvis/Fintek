@@ -18,7 +18,6 @@ import { deleteTransfer } from '@/lib/actions/transfers';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { PageHeader } from '@/components/ui/page-header';
 import EditTransactionModal from './EditTransactionModal';
-import EditTransferModal from './EditTransferModal';
 import ImportTransactionsModal from './ImportTransactionsModal';
 import SwipeActionRow from './SwipeActionRow';
 import { Button } from '@/components/ui/button';
@@ -573,19 +572,11 @@ export default function AccountDetailView({ account, initialTransactions, catego
                 </div>
             </div>
 
-            {editingTransaction && editingTransaction.type === 'transfer' ? (
-                <EditTransferModal
-                    transaction={editingTransaction as any}
-                    categories={categories}
-                    accounts={accounts}
-                    onClose={() => setEditingTransaction(null)}
-                    onSaved={handleEditSaved}
-                />
-            ) : editingTransaction && (
+            {editingTransaction && (
                 <EditTransactionModal
                     transaction={editingTransaction}
                     categories={categories}
-                    accounts={[{ id: account.id, name: account.name, current_balance: account.current_balance }]}
+                    accounts={editingTransaction.type === 'transfer' ? accounts : [{ id: account.id, name: account.name, current_balance: account.current_balance }]}
                     onClose={() => setEditingTransaction(null)}
                     onSaved={handleEditSaved}
                 />

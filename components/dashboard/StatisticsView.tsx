@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { addMonths, addYears, format, getYear, isAfter, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
@@ -141,10 +142,7 @@ export default function StatisticsView({ transactions, accounts, categories, use
         </div>
 
         {stats.txCount === 0 && !extra.loading ? (
-          <div className="rounded-3xl border border-dashed border-border p-12 text-center">
-            <p className="text-sm font-medium text-foreground">Sin movimientos en {stats.label}</p>
-            <p className="text-xs text-muted-foreground mt-1">Cambia de periodo con las flechas.</p>
-          </div>
+          <EmptyState title={`Sin movimientos en ${stats.label}`} description="Cambia de periodo con las flechas." />
         ) : (
           <div className="md:grid md:grid-cols-12 md:gap-5 space-y-5 md:space-y-0">
             <div className="md:col-span-7 space-y-5">
@@ -154,7 +152,6 @@ export default function StatisticsView({ transactions, accounts, categories, use
               <CategoriesCard stats={stats} />
             </div>
             <div className="md:col-span-5 space-y-5">
-              <MerchantsCard stats={stats} />
               <WeekdayCard stats={stats} />
               {stats.micro.count > 0 && (
                 <section className="rounded-2xl border border-border bg-card p-4 flex gap-3">
@@ -332,32 +329,6 @@ function CategoryLine({ row, inverse, open, onToggle, prevLabel }: { row: Catego
         </div>
       )}
     </div>
-  );
-}
-
-function MerchantsCard({ stats }: { stats: ReturnType<typeof computePeriodStats> }) {
-  if (stats.topMerchants.length === 0) return null;
-  const max = stats.topMerchants[0].amount;
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="text-sm font-semibold text-foreground">Dónde más gastas</h2>
-      <div className="mt-3 space-y-2.5">
-        {stats.topMerchants.map((m, i) => (
-          <div key={m.name}>
-            <div className="flex justify-between gap-3 text-sm">
-              <span className="text-foreground truncate"><span className="text-muted-foreground tabular-nums mr-1.5">{i + 1}</span>{m.name}</span>
-              <span className="font-semibold tabular-nums text-foreground shrink-0">{fmt(m.amount)}</span>
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              <span className="flex-1 h-1 rounded-full bg-muted overflow-hidden">
-                <span className="block h-full rounded-full bg-foreground/60" style={{ width: `${(m.amount / max) * 100}%` }} />
-              </span>
-              <span className="text-[11px] text-muted-foreground tabular-nums">{m.count} {m.count === 1 ? 'vez' : 'veces'}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { Bell, ChevronRight, Plus, Repeat, Smartphone, Trash2, X } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
@@ -13,12 +12,6 @@ import { cn } from '@/lib/utils';
 type Category = { id: string; name: string };
 
 const FIELD = 'min-w-0 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring';
-
-const LINKS = [
-  { href: '/dashboard/suscripciones', label: 'Pagos automáticos', hint: 'Suscripciones, recibos y aportaciones que se apuntan solos', icon: Repeat },
-  { href: '/dashboard/configuracion?seccion=shortcuts', label: 'Atajos de Apple Pay', hint: 'Los pagos con el móvil llegan como pendientes', icon: Smartphone },
-  { href: '/dashboard/configuracion?seccion=notifications', label: 'Notificaciones', hint: 'Presupuestos, cobros e inversiones', icon: Bell },
-];
 
 function Card({ title, hint, action, children }: { title: string; hint?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
@@ -167,20 +160,6 @@ export default function PreferencesSettings({ categories }: { categories: Catego
         )}
       </Card>
 
-      <Card title="Recomendaciones" hint="Consejos sobre tu gasto y resumen mensual. Todavía no disponible." />
-
-      <nav aria-label="Automatismos y avisos" className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-card">
-        {LINKS.map(({ href, label, hint, icon: Icon }) => (
-          <Link key={href} href={href} className="flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-muted/50">
-            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-foreground">{label}</span>
-              <span className="block truncate text-xs text-muted-foreground">{hint}</span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }

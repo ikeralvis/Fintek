@@ -7,11 +7,14 @@ Mira las props en el fichero antes de usarlo.
 | Necesitas | Usa (`components/ui/`) |
 |---|---|
 | Cuenta | `AccountPickerSheet`; `BankLogo` (`sm`/`md`/`lg`/`wide`) para identificarla. Fichero `account-picker-sheet.tsx` |
+| Campos de un movimiento | `TransactionFields` (`components/dashboard/`), igual al crear y al editar |
 | Categoría | `CategoryPickerSheet`; `CategoryIcon` para su icono |
 | País | `CountryPickerSheet`; `TripFlag` para su bandera (SVG, no emoji). En `components/dashboard/trips/` |
 | Otra lista de opciones | `SelectSheet` (sustituye a `<select>`) |
 | Importe protagonista | `AmountHeroInput` |
 | Número o importe en un formulario | `NumericInput` |
+
+Un selector nuevo en hoja usa `PickerSheet` (`picker-sheet.tsx`) como marco.
 
 ```tsx
 <div className="rounded-2xl border border-border divide-y divide-border overflow-hidden">
@@ -25,7 +28,7 @@ Mira las props en el fichero antes de usarlo.
 ## Presentación
 
 - `Modal` (`modal.tsx`): el modal por defecto. Hoja inferior en móvil, diálogo desde `sm`, con título, `toolbar` y `footer` fijos. `useOpenKey(open)` reinicia un formulario en cada apertura.
-- `PageHeader` (`page-header.tsx`): cabecera de pantalla con volver, título y acción.
+- `PageHeader` (`page-header.tsx`): cabecera de pantalla con volver, título y acción. En móvil, título grande a la izquierda y volver redondo. `back={null}` en las pantallas principales; `children` para buscador o filtros.
 - `EmptyState` (`empty-state.tsx`): lista sin datos.
 - `Segmented` (`segmented.tsx`): elegir entre pocas opciones. `Switch` (`switch.tsx`): sí o no. `ColorSwatches` (`color-swatches.tsx`).
 - `BankDialog`, `CategoryDialog` (`components/dashboard/`): crear y editar. Pasa una `key` nueva en cada apertura.
@@ -48,4 +51,4 @@ Para sugerir categoría usa `suggestCategoryId`, no `matchCategoryFromText`.
 
 ## Sin ningún import hoy
 
-`ui/category-picker.tsx`, `ui/IconPicker.tsx`, `ui/input.tsx`, `dashboard/AccountCard.tsx`, `dashboard/MiniTransactions.tsx`, `dashboard/TransactionItem.tsx`. No partas de ellos.
+`ui/category-picker.tsx`, `ui/IconPicker.tsx`, `ui/input.tsx`, `dashboard/MiniTransactions.tsx`. No partas de ellos.

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
   Building2, Tag, User, LogOut, Keyboard, Bell, Sun, Moon, Laptop,
-  Check, Loader2, KeyRound, ChevronDown, ChevronRight, ArrowLeft, Smartphone, SlidersHorizontal,
+  Check, Loader2, KeyRound, ChevronDown, ChevronRight, Smartphone, SlidersHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -15,6 +15,7 @@ import CategoriesManager from './CategoriesManager';
 import NotificationSettingsManager from './NotificationSettingsManager';
 import ShortcutsSettings from './ShortcutsSettings';
 import PreferencesSettings from './PreferencesSettings';
+import { PageHeader } from '@/components/ui/page-header';
 import SecuritySettings from '@/components/security/SecuritySettings';
 import { cn } from '@/lib/utils';
 import { authErrorMessage } from '@/lib/authErrors';
@@ -25,7 +26,7 @@ const SECTIONS: { id: Tab; label: string; hint: string; icon: typeof User }[] = 
   { id: 'account', label: 'Perfil y seguridad', hint: 'Nombre, contraseña, bloqueo y tema', icon: User },
   { id: 'banks', label: 'Bancos', hint: 'Tus entidades y sus logos', icon: Building2 },
   { id: 'categories', label: 'Categorías', hint: 'Nombres, iconos y colores', icon: Tag },
-  { id: 'preferences', label: 'Preferencias', hint: 'Sugerencias, avisos y automatismos', icon: SlidersHorizontal },
+  { id: 'preferences', label: 'Preferencias', hint: 'Sugerencias de categoría y avisos', icon: SlidersHorizontal },
   { id: 'notifications', label: 'Notificaciones', hint: 'Qué avisos recibes', icon: Bell },
   { id: 'shortcuts', label: 'Atajos de Apple Pay', hint: 'Tus tarjetas y sus tokens', icon: Smartphone },
 ];
@@ -123,21 +124,12 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
 
   return (
     <>
-      <header className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-        <div className="mx-auto grid max-w-5xl grid-cols-[2.25rem_1fr_2.25rem] items-center">
-          <Link
-            href={section ? '/dashboard/configuracion' : '/dashboard'}
-            aria-label={section ? 'Volver a Configuración' : 'Volver al inicio'}
-            className="-ml-2 rounded-xl p-2 transition-colors hover:bg-muted md:invisible"
-          >
-            <ArrowLeft className="h-5 w-5 text-foreground" />
-          </Link>
-          <h1 className="truncate text-center text-lg font-semibold text-foreground">
-            <span className="md:hidden">{section?.label ?? 'Configuración'}</span>
-            <span className="hidden md:inline">Configuración</span>
-          </h1>
-        </div>
-      </header>
+      <PageHeader
+        title={<><span className="md:hidden">{section?.label ?? 'Configuración'}</span><span className="hidden md:inline">Configuración</span></>}
+        back={section ? '/dashboard/configuracion' : '/dashboard'}
+        backLabel={section ? 'Volver a Configuración' : 'Volver al inicio'}
+        hideBackOnDesktop
+      />
 
       <div className="mx-auto max-w-5xl px-5 py-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-6">
         <nav aria-label="Secciones de configuración" className={cn('md:block', section && 'hidden')}>

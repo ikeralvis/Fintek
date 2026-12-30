@@ -1,5 +1,7 @@
 'use client';
 
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -10,7 +12,6 @@ import { es } from 'date-fns/locale';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import EditTransactionModal from './EditTransactionModal';
-import EditTransferModal from './EditTransferModal';
 import ImportTransactionsModal from './ImportTransactionsModal';
 import PendingBanner from './PendingBanner';
 import SwipeActionRow from './SwipeActionRow';
@@ -330,12 +331,12 @@ export default function TransactionsView({ initialTransactions, accounts, catego
 
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
-            {/* Header */}
-            <div className="sticky top-0 z-30 md:max-lg:static glass-nav border-b px-5 py-4">
-                <div className="max-w-6xl mx-auto">
-                    <div className="flex items-center justify-between mb-4">
-                        <h1 className="text-xl font-bold text-foreground">Transacciones</h1>
-                        <div className="flex items-center gap-2">
+            <PageHeader
+                title="Transacciones"
+                back={null}
+                width="max-w-6xl"
+                action={
+                    <>
                             <button
                                 onClick={() => setIsImportModalOpen(true)}
                                 className="p-2 text-muted-foreground hover:bg-muted rounded-xl transition-colors"
@@ -349,9 +350,9 @@ export default function TransactionsView({ initialTransactions, accounts, catego
                             >
                                 {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
                             </button>
-                        </div>
-                    </div>
-
+                    </>
+                }
+            >
                     {/* Search bar (expandible) */}
                     <AnimatePresence initial={false}>
                         {isSearchOpen && (
@@ -362,7 +363,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
                                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                                 className="overflow-hidden"
                             >
-                                <div className="relative mb-4">
+                                <div className="relative mb-3">
                                     <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                     <input
                                         type="text"
@@ -441,8 +442,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
                             ))}
                         </div>
                     </div>
-                </div>
-            </div>
+            </PageHeader>
 
             <div className="px-5 max-w-6xl mx-auto empty:hidden">
                 <PendingBanner className="mt-4" />
@@ -520,9 +520,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
                     </div>
 
                     {sections.length === 0 ? (
-                        <div className="text-center py-16 bg-card rounded-xl border border-border">
-                            <p className="text-muted-foreground text-sm">No hay transacciones</p>
-                        </div>
+                        <EmptyState title="No hay transacciones" description="Cambia de periodo o de filtro, o añade un movimiento." />
                     ) : (
                         sections.map(section => {
                             const sectionNet = section.items.reduce((a, t) => a + (t.type === 'income' ? t.amount : t.type === 'expense' ? -t.amount : 0), 0);
@@ -628,15 +626,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
             />
 
             {/* Edit Modal */}
-            {editingTransaction && editingTransaction.type === 'transfer' ? (
-                <EditTransferModal
-                    transaction={editingTransaction}
-                    categories={categories}
-                    accounts={accounts}
-                    onClose={() => setEditingTransaction(null)}
-                    onSaved={handleEditSaved}
-                />
-            ) : editingTransaction && (
+            {editingTransaction && (
                 <EditTransactionModal
                     transaction={editingTransaction}
                     categories={categories}

@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { format, parseISO } from 'date-fns';
@@ -98,14 +99,11 @@ export default function BudgetsPageClient() {
             <div className="md:col-span-7 space-y-3">
               <CategoriesHeader month={month} />
               {month.rows.length === 0 ? (
-                <button
-                  onClick={() => setEditorOpen(true)}
-                  className="w-full rounded-2xl border border-dashed border-border p-8 text-center hover:bg-muted/40 transition-colors"
-                >
-                  <Target className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm font-medium text-foreground">Reparte tu dinero por categorías</p>
-                  <p className="text-xs text-muted-foreground mt-1">Te sugerimos importes con tu gasto medio</p>
-                </button>
+                <EmptyState icon={Target} title="Reparte tu dinero por categorías" description="Te sugerimos importes con tu gasto medio">
+                  <button type="button" onClick={() => setEditorOpen(true)} className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground">
+                    Repartir
+                  </button>
+                </EmptyState>
               ) : (
                 month.rows.map(r => <CategoryCard key={r.budgetId} row={r} monthProgress={month.monthProgress} />)
               )}

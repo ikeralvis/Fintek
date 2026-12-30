@@ -2,7 +2,7 @@
 
 import { useKeyboardInset } from '@/lib/useKeyboardInset';
 import {
-    X, Upload, AlertCircle, ChevronRight, ChevronLeft, Trash2, Check, FileSpreadsheet,
+    Upload, AlertCircle, ChevronRight, ChevronLeft, Trash2, Check, FileSpreadsheet,
     ArrowLeftRight, RotateCcw, Ban, Sparkles
 } from 'lucide-react';
 import Papa from 'papaparse';
@@ -16,6 +16,7 @@ import {
 } from '@/lib/utils/importCategorization';
 import { categoryFromRules } from '@/lib/preferences';
 import { usePreferences } from '@/lib/usePreferences';
+import { Modal } from '@/components/ui/modal';
 import { parseAmount, parseDate } from '@/lib/utils/importParsing';
 import { findDuplicates, DUPLICATE_WINDOW_DAYS, type DuplicateMatch, type Movement } from '@/lib/utils/importDuplicates';
 
@@ -388,25 +389,22 @@ export default function ImportTransactionsModal({ accounts, categories, onClose,
     const activeCount = previews.filter(p => !p.skip).length;
 
     return (
-        <div className="fixed inset-x-0 top-[var(--vvt,0px)] z-[100] flex h-[var(--vvh,100dvh)] items-end md:items-center justify-center">
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-
-            <div className="relative w-full max-w-lg md:max-w-3xl mx-0 md:mx-4 bg-card rounded-t-2xl md:rounded-2xl max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
-                {/* Header */}
-                <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0">
-                    <div>
-                        <h2 className="text-base font-semibold text-foreground">Importar Movimientos</h2>
-                        <p className="text-xs text-muted-foreground">
-                            Paso {step}/3
-                            {detectedBank && step === 3 && <span className="text-emerald-600 dark:text-emerald-400 font-medium ml-1">· {detectedBank} detectado</span>}
-                        </p>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-muted rounded-xl">
-                        <X className="w-5 h-5 text-muted-foreground" />
-                    </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <Modal
+            open
+            onClose={onClose}
+            title="Importar movimientos"
+            description={<>Paso {step}/3{detectedBank && step === 3 && <span className="ml-1 font-medium text-emerald-600 dark:text-emerald-400">· {detectedBank} detectado</span>}</>}
+            className="max-h-[calc(var(--vvh,100dvh)-1rem)] sm:max-w-3xl"
+            footer={step === 3 ? (
+                            <button
+                                onClick={handleImport}
+                                disabled={importing || activeCount === 0 || stats.missingDate > 0}
+                                className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:bg-muted disabled:text-muted-foreground transition-colors"
+                            >
+                                {importing ? 'Importando...' : stats.missingDate > 0 ? `${stats.missingDate === 1 ? 'Falta 1 fecha' : `Faltan ${stats.missingDate} fechas`}` : `Importar ${activeCount} movimientos`}
+                            </button>
+            ) : undefined}
+        >
                     {/* STEP 1: Account + File */}
                     {step === 1 && (
                         <div className="space-y-5">
@@ -740,17 +738,8 @@ export default function ImportTransactionsModal({ accounts, categories, onClose,
                                 </div>
                             )}
 
-                            <button
-                                onClick={handleImport}
-                                disabled={importing || activeCount === 0 || stats.missingDate > 0}
-                                className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:bg-muted disabled:text-muted-foreground transition-colors"
-                            >
-                                {importing ? 'Importando...' : stats.missingDate > 0 ? `${stats.missingDate === 1 ? 'Falta 1 fecha' : `Faltan ${stats.missingDate} fechas`}` : `Importar ${activeCount} movimientos`}
-                            </button>
                         </div>
                     )}
-                </div>
-            </div>
-        </div>
+        </Modal>
     );
 }

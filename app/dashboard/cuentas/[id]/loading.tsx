@@ -2,7 +2,7 @@ export default function AccountDetailLoading() {
   return (
     <div className="min-h-screen bg-neutral-50 pb-32 md:pb-8 animate-pulse">
       {/* Header skeleton */}
-      <div className="sticky top-0 z-20 bg-neutral-50/80 backdrop-blur-xl border-b border-neutral-100 px-5 py-4">
+      <div className="sticky top-0 z-20 md:max-lg:static glass-nav px-4 pb-2 pt-4 md:border-b md:px-5 md:py-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="w-9 h-9 bg-neutral-200 rounded-xl" />
           <div className="h-4 w-24 bg-neutral-200 rounded" />

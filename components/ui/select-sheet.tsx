@@ -3,6 +3,7 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Check, ChevronDown } from 'lucide-react';
+import { PickerSheet } from '@/components/ui/picker-sheet';
 import { cn } from '@/lib/utils';
 
 export interface SelectSheetOption {
@@ -76,21 +77,7 @@ export function SelectSheet({
         </DialogPrimitive.Trigger>
       )}
 
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm duration-200 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content
-          className={cn(
-            'fixed inset-x-0 bottom-0 z-50 flex max-h-[75vh] w-full flex-col gap-1 rounded-t-3xl border border-border bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-card-foreground shadow-strong duration-300 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
-            'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0',
-            className
-          )}
-        >
-          <div className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden" />
-          {title && (
-            <DialogPrimitive.Title className="px-2 pb-2 pt-1 text-sm font-semibold text-foreground">
-              {title}
-            </DialogPrimitive.Title>
-          )}
+      <PickerSheet title={title} className={className}>
           <div className="flex-1 overflow-y-auto">
             {options.map((option) => {
               const isSelected = option.value === value;
@@ -119,8 +106,7 @@ export function SelectSheet({
               );
             })}
           </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
+      </PickerSheet>
     </DialogPrimitive.Root>
   );
 }

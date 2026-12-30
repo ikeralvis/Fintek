@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function Loading() {
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
+      <div className="sticky top-0 z-20 md:max-lg:static glass-nav px-4 pb-2 pt-4 md:border-b md:px-5 md:py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Skeleton className="h-9 w-9 rounded-xl" />
           <Skeleton className="h-5 w-28" />

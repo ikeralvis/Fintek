@@ -2,19 +2,18 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, ChevronDown, ChevronRight, ChevronUp, Landmark } from 'lucide-react';
+import { toast } from 'sonner';
+import { updateTransfer } from '@/lib/actions/transfers';
 import { createClient } from '@/lib/supabase/client';
-import CategoryIcon from '@/components/ui/CategoryIcon';
 import { Modal } from '@/components/ui/modal';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { AmountHeroInput } from '@/components/ui/amount-hero-input';
-import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
+import { TransactionFields, type TransactionType } from '@/components/dashboard/TransactionFields';
 import { useDashboard } from '@/lib/DashboardContext';
 import { suggestCategoryId } from '@/lib/preferences';
 import { usePreferences } from '@/lib/usePreferences';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
-import { cn, formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import SharedExpenseFields from '@/components/dashboard/SharedExpenseFields';
 import { sharedFormError, sharedPayload, sharedStateFrom, type SharedFormState } from '@/lib/sharedExpenses';
 
@@ -31,8 +30,8 @@ type Account = {
     banks?: {
         name: string;
         color: string;
-        logo_url?: string;
-    };
+        logo_url?: string | null;
+    } | null;
     current_balance: number;
 };
 
@@ -46,6 +45,7 @@ type Transaction = {
     account_id: string;
     shared_amount?: number | null;
     reimburses_id?: string | null;
+    related_account_id?: string | null;
     categories?: Category | null;
 };
 
@@ -67,14 +67,14 @@ export default function EditTransactionModal({ transaction, categories, accounts
 
     const [amount, setAmount] = useState(transaction.amount.toString());
     const [description, setDescription] = useState(transaction.description || '');
-    const [type, setType] = useState<'expense' | 'income'>(transaction.type as 'expense' | 'income');
+    const [type, setType] = useState<TransactionType>(transaction.type as TransactionType);
+    const transfer = type === 'transfer';
     const [accountId, setAccountId] = useState(transaction.account_id);
+    const [toAccountId, setToAccountId] = useState(transaction.related_account_id || '');
     const [categoryId, setCategoryId] = useState(transaction.category_id || '');
     const [date, setDate] = useState(transaction.transaction_date.split('T')[0]);
     const [sharedState, setSharedState] = useState<SharedFormState>(() => sharedStateFrom(transaction));
 
-    const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
-    const [isAccountsExpanded, setIsAccountsExpanded] = useState(false);
     // Igual que en Nueva Transacción: recuerda si la categoría actual la puso la
     // auto-categorización, para no pisar una elección manual mientras se sigue escribiendo.
     const autoCategoryIdRef = useRef<string | null>(null);
@@ -84,13 +84,11 @@ export default function EditTransactionModal({ transaction, categories, accounts
         () => getFrequentCategoryIds(transactions, type, 5),
         [transactions, type]
     );
-    const selectedAccount = accounts.find(a => a.id === accountId);
-
     const { preferences } = usePreferences();
 
     const handleDescriptionChange = (value: string) => {
         setDescription(value);
-        if (!categoryId || categoryId === autoCategoryIdRef.current) {
+        if (!transfer && (!categoryId || categoryId === autoCategoryIdRef.current)) {
             const match = suggestCategoryId(value, categories, preferences);
             if (match && match !== categoryId) {
                 setCategoryId(match);
@@ -104,27 +102,36 @@ export default function EditTransactionModal({ transaction, categories, accounts
         autoCategoryIdRef.current = null;
     };
 
-    // Agrupar cuentas por banco
-    const groupedAccounts = accounts.reduce((acc: any, account) => {
-        const bankName = account.banks?.name || 'Otros';
-        if (!acc[bankName]) acc[bankName] = [];
-        acc[bankName].push(account);
-        return acc;
-    }, {});
-
     const parsedAmount = Number.parseFloat(amount) || 0;
     const sharedError = sharedFormError(type, parsedAmount, sharedState);
-    const canSubmit = parsedAmount > 0 && !!accountId && !!categoryId && !sharedError;
+    const canSubmit = parsedAmount > 0 && !!accountId && !sharedError
+        && (transfer ? !!toAccountId && toAccountId !== accountId : !!categoryId);
 
     const handleSubmit = async () => {
         if (!canSubmit) return;
         setLoading(true);
 
         // Si se deja el título vacío, el nombre de la categoría elegida hace de título por defecto.
-        const finalDescription = description.trim() || selectedCategory?.name || '';
+        const finalDescription = description.trim() || (transfer ? 'Transferencia' : selectedCategory?.name || '');
 
         try {
             const newAmount = Number.parseFloat(amount);
+
+            if (transfer) {
+                const result = await updateTransfer(transaction.id, {
+                    fromAccountId: accountId,
+                    toAccountId,
+                    categoryId: categoryId || null,
+                    amount: newAmount,
+                    description: finalDescription,
+                    transactionDate: date,
+                });
+                if (result.error) throw new Error(result.error);
+                toast.success('Transferencia actualizada');
+                onSaved();
+                router.refresh();
+                return;
+            }
 
             // Update transaction (el trigger de la BD actualiza automáticamente los saldos)
             const { error } = await supabase
@@ -146,7 +153,7 @@ export default function EditTransactionModal({ transaction, categories, accounts
             router.refresh();
         } catch (error) {
             console.error(error);
-            alert('Error al guardar');
+            toast.error(transfer && error instanceof Error ? error.message : 'No se pudo guardar el movimiento');
         } finally {
             setLoading(false);
         }
@@ -156,7 +163,7 @@ export default function EditTransactionModal({ transaction, categories, accounts
         <Modal
             open
             onClose={onClose}
-            title="Editar movimiento"
+            title={transfer ? 'Editar transferencia' : 'Editar movimiento'}
             className="sm:max-w-md"
             footer={
                 <>
@@ -181,154 +188,49 @@ export default function EditTransactionModal({ transaction, categories, accounts
             }
         >
                 <div className="space-y-4">
-                    {/* Type Toggle */}
-                    <Tabs value={type} onValueChange={(v) => setType(v as 'expense' | 'income')}>
-                        <TabsList className="w-full">
-                            <TabsTrigger value="expense" className="flex-1 data-[state=active]:text-accent-600 dark:data-[state=active]:text-accent-400">Gasto</TabsTrigger>
-                            <TabsTrigger value="income" className="flex-1 data-[state=active]:text-secondary-600 dark:data-[state=active]:text-secondary-400">Ingreso</TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-
-                    {/* Amount */}
-                    <AmountHeroInput value={amount} onValueChange={setAmount} tone={type} autoFocus={!isTouchDevice} className="py-2" />
-
-                    {/* Description & Date */}
-                    <div className="flex gap-2">
-                        <input
-                            type="text"
-                            placeholder="Descripción"
-                            value={description}
-                            onChange={(e) => handleDescriptionChange(e.target.value)}
-                            className="flex-1 rounded-xl border border-border bg-muted/60 px-3 py-2.5 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground focus:bg-card focus:ring-2 focus:ring-ring"
-                        />
-                        <div className="relative">
-                            <Calendar className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <input
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                className="w-[130px] rounded-xl border border-border bg-muted/60 py-2.5 pl-8 pr-2 text-sm font-medium text-foreground outline-none"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Account Selector */}
-                    <div className="overflow-hidden rounded-xl border border-border bg-muted/60">
-                        <button
-                            onClick={() => setIsAccountsExpanded(!isAccountsExpanded)}
-                            className="flex w-full items-center justify-between p-2.5"
-                        >
-                            <span className="text-xs font-semibold uppercase text-muted-foreground">Cuenta</span>
-                            <div className="flex items-center gap-2">
-                                {selectedAccount && (
-                                    <div className="flex items-center gap-2">
-                                        <div
-                                            className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-lg text-[8px] font-bold text-white"
-                                            style={{ backgroundColor: selectedAccount.banks?.logo_url ? 'transparent' : (selectedAccount.banks?.color || 'var(--primary)') }}
-                                        >
-                                            {selectedAccount.banks?.logo_url ? (
-                                                <img src={selectedAccount.banks.logo_url} alt="" className="h-full w-full object-contain" />
-                                            ) : (
-                                                selectedAccount.banks?.name?.substring(0, 2).toUpperCase() || <Landmark className="h-3 w-3" />
-                                            )}
-                                        </div>
-                                        <span className="text-sm font-semibold text-foreground">{selectedAccount.name}</span>
-                                    </div>
-                                )}
-                                {isAccountsExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                            </div>
-                        </button>
-                        {isAccountsExpanded && (
-                            <div className="max-h-48 space-y-2 overflow-y-auto border-t border-border p-2">
-                                {Object.entries(groupedAccounts).map(([bankName, bankAccounts]: [string, any]) => (
-                                    <div key={bankName}>
-                                        <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{bankName}</div>
-                                        <div className="space-y-1">
-                                            {bankAccounts.map((acc: Account) => (
-                                                <button
-                                                    key={acc.id}
-                                                    onClick={() => { setAccountId(acc.id); setIsAccountsExpanded(false); }}
-                                                    className={cn(
-                                                        'flex w-full items-center gap-3 rounded-xl p-2.5 transition-all',
-                                                        accountId === acc.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
-                                                    )}
-                                                >
-                                                    <div
-                                                        className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg text-[10px] font-bold text-white"
-                                                        style={{ backgroundColor: acc.banks?.logo_url ? 'transparent' : (acc.banks?.color || 'var(--primary)') }}
-                                                    >
-                                                        {acc.banks?.logo_url ? (
-                                                            <img src={acc.banks.logo_url} alt="" className="h-full w-full object-contain" />
-                                                        ) : (
-                                                            acc.banks?.name?.substring(0, 2).toUpperCase() || <Landmark className="h-3 w-3" />
-                                                        )}
-                                                    </div>
-                                                    <div className="min-w-0 flex-1 text-left">
-                                                        <p className={cn('truncate text-sm font-semibold', accountId === acc.id ? 'text-primary-foreground' : 'text-foreground')}>{acc.name}</p>
-                                                        <p className={cn('text-xs tabular-nums', accountId === acc.id ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
-                                                            {formatCurrency(acc.current_balance)}
-                                                        </p>
-                                                    </div>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Category Selector — abre el mismo popup que Nueva Transacción */}
-                    <button
-                        type="button"
-                        onClick={() => setIsCategorySheetOpen(true)}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-muted/60 p-2.5 transition-transform duration-150 ease-out active:scale-[0.99]"
-                    >
-                        <span className="shrink-0 text-xs font-semibold uppercase text-muted-foreground">Categoría</span>
-                        <div className="flex min-w-0 items-center gap-2">
-                            {selectedCategory ? (
-                                <div className="flex min-w-0 items-center gap-2">
-                                    <div
-                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                                        style={{ backgroundColor: selectedCategory.color ? `${selectedCategory.color}20` : 'var(--muted)' }}
-                                    >
-                                        <CategoryIcon
-                                            name={selectedCategory.icon}
-                                            className="h-4 w-4"
-                                            style={{ color: selectedCategory.color || 'var(--muted-foreground)' }}
-                                        />
-                                    </div>
-                                    <span className="truncate text-sm font-semibold text-foreground">{selectedCategory.name}</span>
-                                </div>
-                            ) : (
-                                <span className="text-sm font-semibold text-muted-foreground">Elegir categoría</span>
-                            )}
-                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        </div>
-                    </button>
-
-                    <SharedExpenseFields
-                        type={type}
-                        amount={parsedAmount}
-                        value={sharedState}
-                        onChange={setSharedState}
-                        transactions={transactions}
-                        excludeId={transaction.id}
-                        onPickPending={(p) => setAmount(String(Math.round(p * 100) / 100))}
-                    />
-                    {sharedError && parsedAmount > 0 && (
-                        <p className="px-1 text-xs font-semibold text-accent-600 dark:text-accent-400">{sharedError}</p>
+                    {!transfer && (
+                        <Tabs value={type} onValueChange={(v) => setType(v as TransactionType)}>
+                            <TabsList className="w-full">
+                                <TabsTrigger value="expense" className="flex-1 data-[state=active]:text-accent-600 dark:data-[state=active]:text-accent-400">Gasto</TabsTrigger>
+                                <TabsTrigger value="income" className="flex-1 data-[state=active]:text-secondary-600 dark:data-[state=active]:text-secondary-400">Ingreso</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
                     )}
-                </div>
 
-                <CategoryPickerSheet
-                    open={isCategorySheetOpen}
-                    onClose={() => setIsCategorySheetOpen(false)}
-                    categories={categories}
-                    selectedId={categoryId}
-                    onSelect={handleSelectCategory}
-                    frequentIds={frequentCategoryIds}
-                />
+                    <TransactionFields
+                        type={type}
+                        amount={amount}
+                        onAmountChange={setAmount}
+                        autoFocusAmount={!isTouchDevice}
+                        description={{ value: description, onChange: (e) => handleDescriptionChange(e.target.value) }}
+                        date={date}
+                        onDateChange={setDate}
+                        accounts={accounts}
+                        accountId={accountId}
+                        onAccountChange={setAccountId}
+                        toAccountId={toAccountId}
+                        onToAccountChange={setToAccountId}
+                        categories={categories}
+                        categoryId={categoryId}
+                        onCategoryChange={handleSelectCategory}
+                        frequentCategoryIds={frequentCategoryIds}
+                    >
+                        {!transfer && (
+                            <SharedExpenseFields
+                                type={type}
+                                amount={parsedAmount}
+                                value={sharedState}
+                                onChange={setSharedState}
+                                transactions={transactions}
+                                excludeId={transaction.id}
+                                onPickPending={(p) => setAmount(String(Math.round(p * 100) / 100))}
+                            />
+                        )}
+                        {sharedError && parsedAmount > 0 && (
+                            <p className="px-1 text-xs font-semibold text-accent-600 dark:text-accent-400">{sharedError}</p>
+                        )}
+                    </TransactionFields>
+                </div>
 
         </Modal>
     );

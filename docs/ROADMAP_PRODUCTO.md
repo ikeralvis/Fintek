@@ -67,6 +67,12 @@ Lo mismo para las sugerencias, hoy fijas en `lib/transactionSuggestions.ts` e
 `lib/utils/importCategorization.ts`: **tus reglas** («si el concepto contiene X → categoría Y, concepto Z»),
 aprender de tus correcciones y poder ocultar las que vienen de fábrica.
 
+**Limpieza pendiente** cuando todo sea configurable: listas fijas de `lib/transactionSuggestions.ts` e
+`importCategorization.ts`, descartes en `localStorage` y componentes sin uso ([catálogo](agents/componentes.md)).
+
+**Estadísticas** se ve pobre: falta comparar con otros periodos y decir qué ha cambiado y por qué (ver las ideas de IA en
+[agents/ia.md](agents/ia.md)).
+
 ## 4. Importación sencilla
 
 Hoy: CSV o Excel, con dos formatos reconocidos.

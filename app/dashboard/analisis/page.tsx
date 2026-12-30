@@ -1,8 +1,9 @@
 import { getSpendingAnalysis } from '@/lib/actions/analysis';
-import { Brain, AlertTriangle, ArrowLeft, TrendingUp, TrendingDown, Sparkles, Info } from 'lucide-react';
+import { Brain, AlertTriangle, TrendingUp, TrendingDown, Sparkles, Info } from 'lucide-react';
 import SmartCategoryCard from '@/components/analysis/SmartCategoryCard';
 import TrendsChart from '@/components/analysis/TrendsChart';
-import Link from 'next/link';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default async function AnalysisPage() {
     const { data, error } = await getSpendingAnalysis();
@@ -27,19 +28,7 @@ export default async function AnalysisPage() {
 
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
-            {/* Header */}
-            <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b">
-                <div className="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
-                    <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors">
-                        <ArrowLeft className="w-5 h-5 text-foreground" />
-                    </Link>
-                    <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        <h1 className="text-sm font-semibold text-foreground tracking-tight">Análisis IA</h1>
-                    </div>
-                    <div className="w-9" />
-                </div>
-            </div>
+            <PageHeader title="Análisis" />
 
             <div className="max-w-5xl mx-auto px-5 py-8 space-y-6">
 
@@ -132,11 +121,7 @@ export default async function AnalysisPage() {
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Desglose por categoría</h3>
 
                     {categories.length === 0 ? (
-                        <div className="text-center py-16 bg-card rounded-2xl border border-dashed border-border">
-                            <Brain className="w-12 h-12 text-muted-foreground/60 mx-auto mb-3" />
-                            <p className="text-muted-foreground font-medium">No hay suficientes datos para predecir.</p>
-                            <p className="text-muted-foreground text-sm mt-1">Añade más transacciones para ver predicciones.</p>
-                        </div>
+                        <EmptyState icon={Brain} title="No hay suficientes datos para predecir" description="Añade más movimientos para ver predicciones." />
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                             {categories.map((cat: any, index: number) => (

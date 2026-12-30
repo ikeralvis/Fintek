@@ -23,6 +23,29 @@ Se están buscando más referencias.
 - **Botones:** el principal, oscuro y con algo de relieve; los secundarios, blancos con borde.
 - **IA:** caja de preguntar dentro de la tarjeta del gráfico y una franja con el resumen del día.
 
+## Suscripciones
+
+Referencia favorita: [SubsDay](https://subsday.appps.od.ua/) ([App Store](https://apps.apple.com/ua/app/subsday-subscription-calendar/id6743316600)).
+También gustan [Rema](https://getrema.app/), [Subsigo](https://apps.apple.com/es/app/subsigo-subscription-manager/id6762444472) y [SubManager](https://submanager.app/).
+
+Lo que comparten: un **calendario del mes como pieza central**, con el logo de cada pago en su día, y encima una sola cifra enorme.
+SubsDay añade un anillo por categorías con previsión; Subsigo, «lo que queda este mes» (ingresos, menos suscripciones, menos otros gastos).
+
+- Una tarjeta por pago, separadas: logo grande, nombre, fecha con «en 4 días» y precio a la derecha.
+- Total del mes muy grande arriba.
+- Mini calendario con los logos en el día de cada cobro.
+- Añadir desde una rejilla de servicios conocidos.
+- Fondo con un degradado difuminado del color de la marca; botón principal en píldora con sombra de su color.
+
+## Por qué hoy se ve plana
+
+Hipótesis, a comprobar con una pantalla de prueba: fondo y tarjeta casi del mismo blanco, borde muy tenue,
+sin elevación, radios pequeños y poco contraste de tamaño entre cifras y etiquetas.
+
+## Nombre y logo
+
+Pendiente de analizar: hay productos parecidos y la dirección web es larga.
+
 ## Cómo llevarlo a Fintek
 
 1. Tokens primero (`app/globals.css`): radio, borde, sombra, azul de acento y fondo, en claro y oscuro.
