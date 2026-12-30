@@ -3,7 +3,9 @@
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Trash2, PiggyBank, Target } from 'lucide-react';
+import { Plus, Trash2, PiggyBank, Target } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { toast } from 'sonner';
 import { Modal } from '@/components/ui/modal';
 import { NumericInput } from '@/components/ui/numeric-input';
@@ -100,17 +102,16 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-        <div className="mx-auto flex max-w-4xl items-center justify-between">
-          <button onClick={() => router.back()} className="-ml-2 rounded-xl p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="mx-3 truncate text-sm font-semibold text-foreground">Apartados · {account.name}</h1>
+      <PageHeader
+        title={`Apartados · ${account.name}`}
+        back={() => router.back()}
+        width="max-w-4xl"
+        action={
           <button onClick={() => { resetForm(); setCreating(true); }} className="rounded-xl p-2 text-primary hover:bg-muted" aria-label="Nuevo apartado">
             <Plus className="h-5 w-5" />
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="mx-auto max-w-4xl space-y-4 px-5 pt-5">
         <div className="grid grid-cols-2 gap-3">
@@ -133,13 +134,11 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
         )}
 
         {pockets.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-14 text-center">
-            <PiggyBank className="h-10 w-10 text-muted-foreground/50" />
-            <p className="max-w-xs text-sm text-muted-foreground">Crea un apartado para reservar parte del saldo (viajes, compras, imprevistos…).</p>
+          <EmptyState icon={PiggyBank} title="Sin apartados" description="Crea uno para reservar parte del saldo (viajes, compras, imprevistos…).">
             <button onClick={() => { resetForm(); setCreating(true); }} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
               Crear apartado
             </button>
-          </div>
+          </EmptyState>
         ) : (
           <div className="space-y-3">
             {pockets.map(p => {

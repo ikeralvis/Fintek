@@ -3,18 +3,18 @@
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Pause, Play, Trash2, ChevronRight, CalendarClock, PiggyBank, ArrowDownLeft, Receipt } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { Plus, Pause, Play, Trash2, ChevronRight, CalendarClock, PiggyBank, ArrowDownLeft, Receipt } from 'lucide-react';
 import { format, parseISO, differenceInCalendarDays, isSameMonth, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-import Link from 'next/link';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import SwipeActionRow from './SwipeActionRow';
 import { AmountHeroInput } from '@/components/ui/amount-hero-input';
 import { AccountPickerSheet } from '@/components/ui/account-picker-sheet';
 import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { cn, formatCurrency } from '@/lib/utils';
 import {
   KNOWN_SERVICES, POPULAR_SERVICE_KEYS, matchService, suggestCategoryId, isLightColor, type KnownService,
@@ -300,13 +300,10 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      {/* Header */}
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </Link>
-          <h1 className="text-lg font-semibold text-foreground">Pagos automáticos</h1>
+      <PageHeader
+        title="Pagos automáticos"
+        width="max-w-4xl"
+        action={
           <button
             onClick={() => openCreateForm()}
             className="p-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors"
@@ -314,8 +311,8 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
           >
             <Plus className="w-5 h-5" />
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="max-w-4xl mx-auto px-5 py-6 space-y-6">
         {isEmpty ? (
@@ -493,26 +490,28 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
       </div>
 
       {/* Crear / editar: mismo patrón Bottom Sheet que Editar Transacción */}
-      <Dialog open={showForm} onOpenChange={(open) => { if (!open) closeForm(); }}>
-        {/*
-          * grid-cols-[minmax(0,1fr)]: DialogContent es un grid y, sin esto, la columna crece hasta
-          * el ancho de su contenido más ancho (la tira de servicios con scroll horizontal), lo que
-          * desbordaba el sheet y hacía que el importe calculase su tamaño con un ancho enorme.
-          * onOpenAutoFocus: Radix enfoca el primer botón (Gasto) y le pinta el anillo de foco; en
-          * escritorio llevamos el foco al nombre, en táctil a ninguno para no abrir el teclado.
-          */}
-        <DialogContent
-          className="w-full sm:max-w-md p-0 gap-0 grid-cols-[minmax(0,1fr)] overflow-x-hidden"
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            if (!isTouchDevice && !editingSub) nameInputRef.current?.focus();
-          }}
-        >
-          <DialogHeader className="px-5 py-4 border-b border-border">
-            <DialogTitle>{editingSub ? 'Editar pago automático' : 'Nuevo pago automático'}</DialogTitle>
-          </DialogHeader>
-
-          <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4">
+      <Modal
+        open={showForm}
+        onClose={closeForm}
+        title={editingSub ? 'Editar pago automático' : 'Nuevo pago automático'}
+        className="overflow-x-hidden sm:max-w-md"
+        // Radix enfoca el primer botón y le pinta el anillo: en escritorio va al nombre,
+        // en táctil a ninguno para no abrir el teclado.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          if (!isTouchDevice && !editingSub) nameInputRef.current?.focus();
+        }}
+        footer={
+            <button
+              onClick={handleSubmit}
+              disabled={saving || !formName.trim() || !formAmount || !formAccountId || (formType === 'transfer' && !formToAccountId)}
+              className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:bg-muted disabled:text-muted-foreground transition-colors"
+            >
+              {saving ? 'Guardando…' : editingSub ? 'Guardar cambios' : 'Crear pago automático'}
+            </button>
+        }
+      >
+          <div className="space-y-4">
             {/* Tipo */}
             <div className="flex gap-1 p-1 bg-muted rounded-xl">
               {TYPE_OPTIONS.map(o => (
@@ -663,13 +662,6 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
               </button>
             )}
 
-            <button
-              onClick={handleSubmit}
-              disabled={saving || !formName.trim() || !formAmount || !formAccountId || (formType === 'transfer' && !formToAccountId)}
-              className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:bg-muted disabled:text-muted-foreground transition-colors"
-            >
-              {saving ? 'Guardando…' : editingSub ? 'Guardar cambios' : 'Crear pago automático'}
-            </button>
 
             {/* Acciones del pago existente: en escritorio no hay swipe, así que también van aquí */}
             {editingSub && (
@@ -692,8 +684,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
               </div>
             )}
           </div>
-        </DialogContent>
-      </Dialog>
+      </Modal>
 
       <CategoryPickerSheet
         open={isCategorySheetOpen}

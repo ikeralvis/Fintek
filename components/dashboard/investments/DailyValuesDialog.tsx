@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Modal, useOpenKey } from '@/components/ui/modal';
 import { NumericInput } from '@/components/ui/numeric-input';
 import { saveDailyValues } from '@/lib/actions/investments';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -25,19 +25,11 @@ type Props = {
  * si el valor ya las incluye (y se sugiere cuando el salto encaja con el importe).
  */
 export default function DailyValuesDialog(props: Props) {
-  return (
-    <Dialog open={props.open} onOpenChange={o => { if (!o) props.onClose(); }}>
-      <DialogContent className="w-full sm:max-w-lg p-0 gap-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(92dvh,calc(var(--vvh,100dvh)-1rem))] overflow-hidden"
-        // Sin foco automático: en móvil abría el calendario (iOS) o el teclado nada más entrar.
-        onOpenAutoFocus={e => e.preventDefault()}
-      >
-        {props.open && <Body {...props} />}
-      </DialogContent>
-    </Dialog>
-  );
+  const key = useOpenKey(props.open);
+  return <Body key={key} {...props} />;
 }
 
-function Body({ onClose, onSaved, accounts, snapshots, contributions }: Props) {
+function Body({ open, onClose, onSaved, accounts, snapshots, contributions }: Props) {
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [values, setValues] = useState<Record<string, string>>({});
   /** Aportaciones pendientes marcadas a mano (true/false); sin entrada = se usa la sugerencia. */
@@ -99,12 +91,23 @@ function Body({ onClose, onSaved, accounts, snapshots, contributions }: Props) {
   };
 
   return (
-    <>
-      <DialogHeader className="px-5 py-4 border-b border-border">
-        <DialogTitle>Valores del día</DialogTitle>
-      </DialogHeader>
-
-      <div className="overflow-y-auto overscroll-contain px-5 py-4 space-y-4">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Valores del día"
+      // Sin foco automático: en móvil abría el calendario (iOS) o el teclado nada más entrar.
+      onOpenAutoFocus={e => e.preventDefault()}
+      footer={
+        <button
+          onClick={handleSave}
+          disabled={saving || filled.length === 0}
+          className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:opacity-50"
+        >
+          {saving ? 'Guardando…' : filled.length > 1 ? `Guardar ${filled.length} valores` : 'Guardar'}
+        </button>
+      }
+    >
+      <div className="space-y-4">
         <label className="flex items-center justify-between gap-3 rounded-xl bg-muted/60 px-4 py-2.5">
           <span className="text-sm text-muted-foreground">Fecha</span>
           <input
@@ -170,16 +173,6 @@ function Body({ onClose, onSaved, accounts, snapshots, contributions }: Props) {
           );
         })}
       </div>
-
-      <div className="border-t border-border px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-card">
-        <button
-          onClick={handleSave}
-          disabled={saving || filled.length === 0}
-          className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:opacity-50"
-        >
-          {saving ? 'Guardando…' : filled.length > 1 ? `Guardar ${filled.length} valores` : 'Guardar'}
-        </button>
-      </div>
-    </>
+    </Modal>
   );
 }

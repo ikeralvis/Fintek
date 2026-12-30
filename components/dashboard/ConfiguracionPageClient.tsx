@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import {
   Building2, Tag, User, LogOut, Keyboard, Bell, Sun, Moon, Laptop,
-  Check, Loader2, KeyRound, ChevronDown, ChevronRight, ArrowLeft, Smartphone,
+  Check, Loader2, KeyRound, ChevronDown, ChevronRight, ArrowLeft, Smartphone, SlidersHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -14,16 +14,18 @@ import BanksManager from './BanksManager';
 import CategoriesManager from './CategoriesManager';
 import NotificationSettingsManager from './NotificationSettingsManager';
 import ShortcutsSettings from './ShortcutsSettings';
+import PreferencesSettings from './PreferencesSettings';
 import SecuritySettings from '@/components/security/SecuritySettings';
 import { cn } from '@/lib/utils';
 import { authErrorMessage } from '@/lib/authErrors';
 
-type Tab = 'account' | 'banks' | 'categories' | 'notifications' | 'shortcuts';
+type Tab = 'account' | 'banks' | 'categories' | 'preferences' | 'notifications' | 'shortcuts';
 
 const SECTIONS: { id: Tab; label: string; hint: string; icon: typeof User }[] = [
   { id: 'account', label: 'Perfil y seguridad', hint: 'Nombre, contraseña, bloqueo y tema', icon: User },
   { id: 'banks', label: 'Bancos', hint: 'Tus entidades y sus logos', icon: Building2 },
   { id: 'categories', label: 'Categorías', hint: 'Nombres, iconos y colores', icon: Tag },
+  { id: 'preferences', label: 'Preferencias', hint: 'Sugerencias, avisos y automatismos', icon: SlidersHorizontal },
   { id: 'notifications', label: 'Notificaciones', hint: 'Qué avisos recibes', icon: Bell },
   { id: 'shortcuts', label: 'Atajos de Apple Pay', hint: 'Tus tarjetas y sus tokens', icon: Smartphone },
 ];
@@ -358,6 +360,8 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
           </div>
         </section>
       )}
+
+      {activeTab === 'preferences' && <PreferencesSettings categories={categories} />}
 
       {activeTab === 'notifications' && (
         <NotificationSettingsManager initialSettings={notificationSettings} />

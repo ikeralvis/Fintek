@@ -8,7 +8,7 @@ import { AlertTriangle, Bell, CalendarClock, TrendingDown, X } from 'lucide-reac
 import { toast } from 'sonner';
 import { useDashboard } from '@/lib/DashboardContext';
 import { useHomeData } from '@/lib/useHomeData';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { cn, formatCurrency } from '@/lib/utils';
 
@@ -249,20 +249,15 @@ export default function AlertsBell() {
                 >
                     {BellTrigger}
                 </button>
-                <Dialog open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                    <DialogContent className="w-full sm:max-w-md p-0 gap-0">
-                        <DialogHeader className="px-5 py-4 border-b border-border">
-                            <DialogTitle>Avisos</DialogTitle>
-                        </DialogHeader>
-                        <div className="p-4 space-y-2 max-h-[65vh] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
-                            {alerts.length === 0 ? EmptyState : (
-                                <AnimatePresence initial={false}>
-                                    {alerts.map(alert => <AlertRow key={alert.id} alert={alert} />)}
-                                </AnimatePresence>
-                            )}
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <Modal open={isSheetOpen} onClose={() => setIsSheetOpen(false)} title="Avisos" className="sm:max-w-md">
+                    <div className="space-y-2">
+                        {alerts.length === 0 ? EmptyState : (
+                            <AnimatePresence initial={false}>
+                                {alerts.map(alert => <AlertRow key={alert.id} alert={alert} />)}
+                            </AnimatePresence>
+                        )}
+                    </div>
+                </Modal>
             </div>
         </>
     );

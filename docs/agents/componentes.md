@@ -24,14 +24,23 @@ Mira las props en el fichero antes de usarlo.
 
 ## Presentación
 
-- `Modal` (`modal.tsx`): el modal por defecto. Hoja inferior en móvil, diálogo desde `sm`, con título y `footer` fijos.
+- `Modal` (`modal.tsx`): el modal por defecto. Hoja inferior en móvil, diálogo desde `sm`, con título, `toolbar` y `footer` fijos. `useOpenKey(open)` reinicia un formulario en cada apertura.
+- `PageHeader` (`page-header.tsx`): cabecera de pantalla con volver, título y acción.
+- `EmptyState` (`empty-state.tsx`): lista sin datos.
+- `Segmented` (`segmented.tsx`): elegir entre pocas opciones. `Switch` (`switch.tsx`): sí o no. `ColorSwatches` (`color-swatches.tsx`).
+- `BankDialog`, `CategoryDialog` (`components/dashboard/`): crear y editar. Pasa una `key` nueva en cada apertura.
 - Confirmar algo: `await confirmAction({ title, description, confirmLabel })` (`confirm-dialog.tsx`). Nunca `confirm()`.
 - `Dialog` (`dialog.tsx`): la base, para lo que `Modal` no cubra.
 - `Tabs`, `DropdownMenu`, `Button`, `Card`, `Badge`, `Skeleton`.
 - `chart.tsx`: envoltorio de Recharts.
 - `ServiceLogo`: logo de un pago recurrente. `TransactionSuccess`: confirmación tras guardar.
-- `Segmented` (control de pestañas pequeño), `Bars` (barras horizontales de una serie) y `Stat`, en `components/dashboard/trips/shared.tsx`.
+- `Bars` (barras horizontales de una serie) y `Stat`, en `components/dashboard/trips/shared.tsx`.
 - `SwipeActionRow` (`components/dashboard/`): fila con deslizar para editar o borrar.
+
+## Preferencias
+
+`usePreferences()` (`lib/usePreferences.ts`) lee y guarda; la forma y las reglas están en `lib/preferences.ts`.
+Para sugerir categoría usa `suggestCategoryId`, no `matchCategoryFromText`.
 
 ## Utilidades
 

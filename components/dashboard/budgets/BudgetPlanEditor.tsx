@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Modal, useOpenKey } from '@/components/ui/modal';
 import { NumericInput } from '@/components/ui/numeric-input';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { saveBudgetPlan } from '@/lib/actions/budgets';
@@ -33,20 +33,12 @@ const num = (s: string) => Number.parseFloat(s) || 0;
  * para repartir lo que queda, con la media de cada una como sugerencia. Se guarda todo de una vez.
  */
 export default function BudgetPlanEditor(props: Props) {
-  // Se monta de cero al abrir: el formulario parte siempre del plan guardado.
-  return (
-    <Dialog open={props.open} onOpenChange={o => { if (!o) props.onClose(); }}>
-      <DialogContent className="w-full sm:max-w-lg p-0 gap-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(92dvh,calc(var(--vvh,100dvh)-1rem))] overflow-hidden"
-        // Sin foco automático: en móvil abría el calendario (iOS) o el teclado nada más entrar.
-        onOpenAutoFocus={e => e.preventDefault()}
-      >
-        {props.open && <EditorBody {...props} />}
-      </DialogContent>
-    </Dialog>
-  );
+  // Parte de cero en cada apertura: el formulario refleja siempre el plan guardado.
+  const key = useOpenKey(props.open);
+  return <EditorBody key={key} {...props} />;
 }
 
-function EditorBody({ onClose, onSaved, categories, budgets, settings, averages, savingsCategories, usedCategoryIds }: Props) {
+function EditorBody({ open, onClose, onSaved, categories, budgets, settings, averages, savingsCategories, usedCategoryIds }: Props) {
   const [income, setIncome] = useState(toStr(settings?.monthly_income));
   const [savings, setSavings] = useState(toStr(
     Number(settings?.savings_target) > 0
@@ -145,12 +137,36 @@ function EditorBody({ onClose, onSaved, categories, budgets, settings, averages,
   };
 
   return (
-    <>
-      <DialogHeader className="px-5 py-4 border-b border-border">
-        <DialogTitle>Configura tu mes</DialogTitle>
-      </DialogHeader>
-
-      <div className="overflow-y-auto overscroll-contain px-5 py-4 space-y-6">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Configura tu mes"
+      // Sin foco automático: en móvil abría el calendario (iOS) o el teclado nada más entrar.
+      onOpenAutoFocus={e => e.preventDefault()}
+      footer={
+        <div className="w-full space-y-3">
+        <div>
+          <div className="flex justify-between text-xs mb-1.5">
+            <span className="text-muted-foreground tabular-nums">Repartido {formatCurrency(assigned)}</span>
+            <span className={cn('font-semibold tabular-nums', unassigned < 0 ? 'text-accent-600 dark:text-accent-400' : unassigned === 0 ? 'text-secondary-600 dark:text-secondary-400' : 'text-foreground')}>
+              {unassigned < 0 ? `Te pasas ${formatCurrency(-unassigned)}` : unassigned === 0 ? 'Todo repartido' : `Sin repartir ${formatCurrency(unassigned)}`}
+            </span>
+          </div>
+          <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+            <div className={cn('h-full rounded-full transition-[width] duration-300', unassigned < 0 ? 'bg-accent-500' : 'bg-primary')} style={{ width: `${unassigned < 0 ? 100 : pctAssigned}%` }} />
+          </div>
+        </div>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:opacity-50"
+        >
+          {saving ? 'Guardando…' : 'Guardar plan'}
+        </button>
+        </div>
+      }
+    >
+      <div className="space-y-6">
         {/* Plan */}
         <section className="space-y-2">
           <PlanField label="Ingreso mensual" hint="Lo que entra cada mes" value={income} onChange={setIncome} />
@@ -190,29 +206,7 @@ function EditorBody({ onClose, onSaved, categories, budgets, settings, averages,
           )}
         </section>
       </div>
-
-      {/* Pie fijo: cuánto queda por repartir */}
-      <div className="border-t border-border px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 bg-card">
-        <div>
-          <div className="flex justify-between text-xs mb-1.5">
-            <span className="text-muted-foreground tabular-nums">Repartido {formatCurrency(assigned)}</span>
-            <span className={cn('font-semibold tabular-nums', unassigned < 0 ? 'text-accent-600 dark:text-accent-400' : unassigned === 0 ? 'text-secondary-600 dark:text-secondary-400' : 'text-foreground')}>
-              {unassigned < 0 ? `Te pasas ${formatCurrency(-unassigned)}` : unassigned === 0 ? 'Todo repartido' : `Sin repartir ${formatCurrency(unassigned)}`}
-            </span>
-          </div>
-          <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-            <div className={cn('h-full rounded-full transition-[width] duration-300', unassigned < 0 ? 'bg-accent-500' : 'bg-primary')} style={{ width: `${unassigned < 0 ? 100 : pctAssigned}%` }} />
-          </div>
-        </div>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:opacity-50"
-        >
-          {saving ? 'Guardando…' : 'Guardar plan'}
-        </button>
-      </div>
-    </>
+    </Modal>
   );
 }
 

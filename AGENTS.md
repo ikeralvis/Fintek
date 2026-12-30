@@ -23,6 +23,7 @@ Stack: Next.js (App Router), React, TypeScript, Tailwind, Radix, Supabase (Postg
 | crear o cambiar un modal | [docs/agents/modales.md](docs/agents/modales.md) |
 | cambiar cómo se calcula o se mueve el dinero | [SPEC.md](SPEC.md) |
 | tocar datos, API, SQL o autenticación | [docs/agents/seguridad.md](docs/agents/seguridad.md) |
+| hacer algo con un modelo de IA | [docs/agents/ia.md](docs/agents/ia.md) |
 | elegir qué hacer a continuación | [docs/ROADMAP_PRODUCTO.md](docs/ROADMAP_PRODUCTO.md) |
 
 ## Reglas que no se rompen

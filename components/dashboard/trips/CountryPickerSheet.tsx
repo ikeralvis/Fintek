@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { countryName, searchCountries } from '@/lib/countries';
 import { cn } from '@/lib/utils';
 import TripFlag from './TripFlag';
@@ -18,23 +18,22 @@ export default function CountryPickerSheet({ value, onChange }: { value: string 
   };
 
   return (
-    <Dialog open={open} onOpenChange={o => { setOpen(o); if (!o) setQuery(''); }}>
-      <DialogTrigger asChild>
-        <button type="button" className="flex h-12 w-full items-center gap-3 rounded-xl border border-input bg-card px-3 text-left">
+    <>
+        <button type="button" onClick={() => setOpen(true)} className="flex h-12 w-full items-center gap-3 rounded-xl border border-input bg-card px-3 text-left">
           <TripFlag code={value} size="sm" />
           <span className={cn('flex-1 truncate text-sm', value ? 'text-foreground' : 'text-muted-foreground')}>
             {value ? countryName(value) : 'Elegir país'}
           </span>
           <ChevronDown className="h-4 w-4 text-muted-foreground" />
         </button>
-      </DialogTrigger>
-      <DialogContent
-        aria-describedby={undefined}
-        className="flex h-[min(80dvh,calc(var(--vvh,100dvh)-1rem))] flex-col gap-3 overflow-hidden p-4"
+      <Modal
+        open={open}
+        onClose={() => { setOpen(false); setQuery(''); }}
+        title="País"
+        className="h-[min(80dvh,calc(var(--vvh,100dvh)-1rem))]"
         // En táctil, enfocar solo abriría el teclado encima de la lista.
         onOpenAutoFocus={e => { if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) e.preventDefault(); }}
-      >
-        <DialogTitle className="px-1 text-base">País</DialogTitle>
+        toolbar={
         <label className="flex shrink-0 items-center gap-2 rounded-xl bg-muted px-3">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -46,6 +45,8 @@ export default function CountryPickerSheet({ value, onChange }: { value: string 
             className="h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
           />
         </label>
+        }
+      >
         <ul className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {results.map(c => (
             <li key={c.code} className="[content-visibility:auto] [contain-intrinsic-size:auto_44px]">
@@ -58,7 +59,7 @@ export default function CountryPickerSheet({ value, onChange }: { value: string 
           ))}
           {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Ningún país coincide</li>}
         </ul>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

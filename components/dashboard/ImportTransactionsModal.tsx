@@ -14,6 +14,8 @@ import { useMemo, useRef, useState } from 'react';
 import {
     guessCategoryName, findCategoryIdByName, isLikelyTransfer, isBizum,
 } from '@/lib/utils/importCategorization';
+import { categoryFromRules } from '@/lib/preferences';
+import { usePreferences } from '@/lib/usePreferences';
 import { parseAmount, parseDate } from '@/lib/utils/importParsing';
 import { findDuplicates, DUPLICATE_WINDOW_DAYS, type DuplicateMatch, type Movement } from '@/lib/utils/importDuplicates';
 
@@ -95,6 +97,7 @@ export default function ImportTransactionsModal({ accounts, categories, onClose,
     const [headers, setHeaders] = useState<string[]>([]);
     const [rawData, setRawData] = useState<any[]>([]);
     const [mapping, setMapping] = useState({ date: '', description: '', amount: '' });
+    const { preferences } = usePreferences();
 
     const [previews, setPreviews] = useState<TransactionPreview[]>([]);
     const [importing, setImporting] = useState(false);
@@ -242,12 +245,13 @@ export default function ImportTransactionsModal({ accounts, categories, onClose,
                     //    categorías propias de traspaso como Redondeo/Aportacion mensual/Transferencia)
                     // 2) Histórico de transacciones ya categorizadas manualmente por el usuario
                     // 3) Sin categorizar (el usuario decide en el preview)
-                    let categoryId = '';
-                    const guessedName = guessCategoryName(description);
+                    const { autoCategory } = preferences.suggestions;
+                    let categoryId = (autoCategory && categoryFromRules(description, preferences.rules, categories)) || '';
+                    const guessedName = autoCategory && !categoryId ? guessCategoryName(description) : null;
                     if (guessedName) {
                         categoryId = findCategoryIdByName(categories, guessedName) || '';
                     }
-                    if (!categoryId && !bizum && !transferCandidate) {
+                    if (autoCategory && !categoryId && !bizum && !transferCandidate) {
                         for (const [key, catId] of descMap.entries()) {
                             if (descLower.includes(key) || key.includes(descLower)) {
                                 categoryId = catId;

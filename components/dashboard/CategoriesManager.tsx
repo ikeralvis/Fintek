@@ -2,38 +2,18 @@
 
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, Tag, AlertCircle, Pencil, Check, Search } from 'lucide-react';
+import { Plus, Trash2, Tag, Pencil, Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import CategoryIcon, { AVAILABLE_ICONS, iconLabels } from '@/components/ui/CategoryIcon';
+import CategoryIcon from '@/components/ui/CategoryIcon';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
+import { EmptyState } from '@/components/ui/empty-state';
 import { groupCategories } from '@/lib/categoryGroups';
-
-type Category = {
-  id: string;
-  name: string;
-  user_id: string;
-  created_at: string;
-  icon?: string;
-  color?: string;
-};
+import CategoryDialog, { type Category } from './CategoryDialog';
 
 type Props = {
   initialCategories: Category[];
   userId: string;
 };
-
-const CATEGORY_COLORS = [
-  '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16', '#22C55E',
-  '#14B8A6', '#06B6D4', '#0EA5E9', '#3B82F6', '#6366F1', '#8B5CF6',
-  '#A855F7', '#D946EF', '#EC4899', '#6B7280',
-];
-
-const SUGGESTED_EMOJIS = [
-  '🍔', '🍕', '🍺', '☕', '🛒', '🏠', '💡', '📱', '🚗', '🚌', '✈️', '🎬',
-  '🎮', '🎵', '📚', '💊', '🏥', '👕', '💳', '💰', '🎁', '🐕', '🏋️', '💼',
-];
 
 // Suggested categories with SHORT CODES (max 10 chars for varchar(10))
 const SUGGESTED_CATEGORIES = [
@@ -59,71 +39,24 @@ const SUGGESTED_CATEGORIES = [
 
 export default function CategoriesManager({ initialCategories, userId }: Props) {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [newCategoryName, setNewCategoryName] = useState('');
-  const [newCategoryIcon, setNewCategoryIcon] = useState('cart');
-  const [newCategoryColor, setNewCategoryColor] = useState('#3B82F6');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [showIconPicker, setShowIconPicker] = useState(false);
-  const [useEmoji, setUseEmoji] = useState(false);
-
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editName, setEditName] = useState('');
-  const [editIcon, setEditIcon] = useState('');
-  const [editColor, setEditColor] = useState('');
-  const [showEditIconPicker, setShowEditIconPicker] = useState(false);
-  const [editUseEmoji, setEditUseEmoji] = useState(false);
   const [listQuery, setListQuery] = useState('');
+  const [dialog, setDialog] = useState<{ key: number; open: boolean; category?: Category }>({ key: 0, open: false });
+  const openDialog = (category?: Category) => setDialog(d => ({ key: d.key + 1, open: true, category }));
 
   const supabase = createClient();
   const groupedList = useMemo(() => groupCategories(categories, listQuery), [categories, listQuery]);
 
-  const handleAddCategory = async (categoryName: string, icon?: string, color?: string) => {
-    setError('');
-    const trimmedName = categoryName.trim();
+  const handleSaved = (saved: Category) => {
+    setCategories(list => (list.some(c => c.id === saved.id) ? list.map(c => (c.id === saved.id ? saved : c)) : [...list, saved]));
+  };
 
-    if (!trimmedName) {
-      setError('El nombre no puede estar vacío');
-      return;
-    }
-
-    if (categories.some(cat => cat.name.toLowerCase() === trimmedName.toLowerCase())) {
-      setError('Esta categoría ya existe');
-      return;
-    }
-
+  const addSuggestion = async ({ name, icon, color }: { name: string; icon: string; color: string }) => {
     setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('categories')
-        .insert([{ name: trimmedName, user_id: userId, icon: icon || newCategoryIcon, color: color || newCategoryColor }])
-        .select()
-        .single();
-
-      if (error) throw error;
-      if (data) {
-        setCategories([...categories, data]);
-        setNewCategoryName('');
-        setShowSuggestions(false);
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al añadir';
-      console.error(err);
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const closeEdit = () => {
-    setEditingId(null);
-    setShowEditIconPicker(false);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await handleAddCategory(newCategoryName);
+    const { data, error } = await supabase.from('categories').insert([{ name, icon, color, user_id: userId }]).select().single();
+    setLoading(false);
+    if (error || !data) toast.error('No se ha podido añadir');
+    else handleSaved(data);
   };
 
   const handleDeleteCategory = async (categoryId: string, categoryName: string) => {
@@ -141,38 +74,6 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
     s => !categories.some(cat => cat.name.toLowerCase() === s.name.toLowerCase())
   );
 
-  const startEditing = (category: Category) => {
-    setEditingId(category.id);
-    setEditName(category.name);
-    setEditIcon(category.icon || 'cart');
-    setEditColor(category.color || '#3B82F6');
-    const isEmoji = /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]/u.test(category.icon || '');
-    setEditUseEmoji(isEmoji);
-  };
-
-  const handleUpdateCategory = async () => {
-    if (!editingId || !editName.trim()) return;
-    setLoading(true);
-    try {
-      const { error } = await supabase
-        .from('categories')
-        .update({ name: editName.trim(), icon: editIcon, color: editColor })
-        .eq('id', editingId);
-
-      if (error) throw error;
-      setCategories(categories.map(c =>
-        c.id === editingId ? { ...c, name: editName.trim(), icon: editIcon, color: editColor } : c
-      ));
-      setEditingId(null);
-      setShowEditIconPicker(false);
-    } catch (err) {
-      console.error('Error updating category:', err);
-      toast.error('Error al actualizar. Asegúrate de usar códigos cortos para iconos.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="space-y-5">
       {/* Quick suggestions - always visible */}
@@ -181,7 +82,7 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Añadir rápido</p>
           <div className="flex flex-wrap gap-1.5">
             {availableSuggestions.slice(0, 12).map(s => (
-              <button key={s.name} type="button" onClick={() => handleAddCategory(s.name, s.icon, s.color)} disabled={loading} className="px-2.5 py-1.5 text-xs bg-muted/60 border border-border rounded-lg hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors">
+              <button key={s.name} type="button" onClick={() => addSuggestion(s)} disabled={loading} className="px-2.5 py-1.5 text-xs bg-muted/60 border border-border rounded-lg hover:bg-muted text-foreground flex items-center gap-1.5 transition-colors">
                 <CategoryIcon name={s.icon} className="w-3.5 h-3.5" style={{ color: s.color }} />
                 {s.name}
               </button>
@@ -190,66 +91,14 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
         </div>
       )}
 
-      {/* Compact Add Form */}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">O crear personalizada</p>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={newCategoryName}
-            onChange={(e) => setNewCategoryName(e.target.value)}
-            placeholder="Nombre de la categoría"
-            className="flex-1 px-3 py-2.5 border border-border rounded-xl bg-muted/60 text-sm text-foreground font-medium focus:ring-2 focus:ring-ring outline-none"
-            disabled={loading}
-          />
-          <button type="submit" disabled={loading || !newCategoryName.trim()} className="px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold disabled:bg-muted disabled:text-muted-foreground transition-colors shrink-0">
-            <Plus className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Icon + Color row */}
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setShowIconPicker(!showIconPicker)} className="w-10 h-10 rounded-xl border border-border flex items-center justify-center hover:border-primary/40 shrink-0" style={{ backgroundColor: `${newCategoryColor}10` }}>
-            <CategoryIcon name={newCategoryIcon} className="w-5 h-5" style={{ color: newCategoryColor }} />
-          </button>
-          <div className="flex flex-wrap gap-1.5 flex-1">
-            {CATEGORY_COLORS.map(c => (
-              <button key={c} type="button" onClick={() => setNewCategoryColor(c)} className={`w-6 h-6 rounded-full transition-transform ${newCategoryColor === c ? 'ring-2 ring-offset-1 ring-primary scale-110' : 'hover:scale-110'}`} style={{ backgroundColor: c }} />
-            ))}
-          </div>
-        </div>
-
-        {showIconPicker && (
-          <div className="p-2 bg-muted/60 rounded-xl border border-border grid grid-cols-8 gap-1.5 max-h-40 overflow-y-auto">
-            {useEmoji ? (
-              SUGGESTED_EMOJIS.map(emoji => (
-                <button key={emoji} type="button" onClick={() => { setNewCategoryIcon(emoji); setShowIconPicker(false); }} className={`w-8 h-8 rounded-lg flex items-center justify-center text-base hover:bg-muted ${newCategoryIcon === emoji ? 'bg-primary text-primary-foreground' : ''}`}>
-                  {emoji}
-                </button>
-              ))
-            ) : (
-              AVAILABLE_ICONS.map(code => (
-                <button key={code} type="button" onClick={() => { setNewCategoryIcon(code); setShowIconPicker(false); }} className={`w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted ${newCategoryIcon === code ? 'bg-primary' : ''}`} title={iconLabels[code]}>
-                  <CategoryIcon name={code} className={`w-4 h-4 ${newCategoryIcon === code ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
-                </button>
-              ))
-            )}
-          </div>
-        )}
-
-        {/* Toggle iconos/emojis */}
-        <div className="flex gap-1.5">
-          <button type="button" onClick={() => { setUseEmoji(false); setNewCategoryIcon('cart'); }} className={`px-3 py-1 rounded-lg text-[10px] font-bold ${!useEmoji ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>Iconos</button>
-          <button type="button" onClick={() => { setUseEmoji(true); setNewCategoryIcon('💰'); }} className={`px-3 py-1 rounded-lg text-[10px] font-bold ${useEmoji ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>Emojis</button>
-        </div>
-
-        {error && (
-          <div className="bg-accent-500/10 border border-accent-500/20 rounded-lg p-2 flex items-center gap-2">
-            <AlertCircle className="h-3.5 w-3.5 text-accent-600 dark:text-accent-400 shrink-0" />
-            <p className="text-xs text-accent-700 dark:text-accent-400">{error}</p>
-          </div>
-        )}
-      </form>
+      <button
+        type="button"
+        onClick={() => openDialog()}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-4 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+      >
+        <Plus className="h-4 w-4" />
+        Nueva categoría
+      </button>
 
       {/* Categories List */}
       <div>
@@ -271,10 +120,7 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
         )}
 
         {categories.length === 0 ? (
-          <div className="text-center py-12 bg-card rounded-2xl border border-dashed border-border">
-            <Tag className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-muted-foreground font-medium">No tienes categorías</p>
-          </div>
+          <EmptyState icon={Tag} title="No tienes categorías" />
         ) : groupedList.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">Sin resultados para "{listQuery}"</p>
         ) : (
@@ -293,7 +139,7 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
                       </div>
                       <div className="flex gap-1.5">
                         <button
-                          onClick={() => startEditing(category)}
+                          onClick={() => openDialog(category)}
                           className="p-2 text-primary bg-primary/10 border border-primary/20 hover:bg-primary/20 rounded-xl shadow-sm transition-colors"
                           title="Editar"
                         >
@@ -316,64 +162,15 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
         )}
       </div>
 
-      {/* Edición: Bottom Sheet (idéntico patrón al resto de la app) */}
-      <Modal
-        open={!!editingId}
-        onClose={closeEdit}
-        title="Editar categoría"
-        className="sm:max-w-md"
-        footer={
-          <>
-            <Button type="button" variant="secondary" size="lg" onClick={closeEdit}>Cancelar</Button>
-            <Button type="button" size="lg" disabled={loading} onClick={handleUpdateCategory}>Guardar</Button>
-          </>
-        }
-      >
-          <div className="space-y-4">
-            <input
-              type="text"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              className="w-full px-3 py-2.5 border border-border rounded-xl bg-muted/60 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              autoFocus
-            />
-
-            <div className="flex gap-2">
-              <button type="button" onClick={() => { setEditUseEmoji(false); setEditIcon('cart'); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${!editUseEmoji ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>Iconos</button>
-              <button type="button" onClick={() => { setEditUseEmoji(true); setEditIcon('💰'); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${editUseEmoji ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>Emojis</button>
-            </div>
-
-            <button type="button" onClick={() => setShowEditIconPicker(!showEditIconPicker)} className="w-12 h-12 rounded-xl border border-border flex items-center justify-center" style={{ backgroundColor: `${editColor}15` }}>
-              <CategoryIcon name={editIcon} className="w-5 h-5" style={{ color: editColor }} />
-            </button>
-
-            {showEditIconPicker && (
-              <div className="p-2 bg-muted/60 rounded-lg border border-border grid grid-cols-8 gap-1 max-h-40 overflow-y-auto">
-                {editUseEmoji ? (
-                  SUGGESTED_EMOJIS.map(emoji => (
-                    <button key={emoji} type="button" onClick={() => { setEditIcon(emoji); setShowEditIconPicker(false); }} className={`w-8 h-8 rounded flex items-center justify-center text-lg hover:bg-muted ${editIcon === emoji ? 'bg-primary text-primary-foreground' : ''}`}>
-                      {emoji}
-                    </button>
-                  ))
-                ) : (
-                  AVAILABLE_ICONS.map(code => (
-                    <button key={code} type="button" onClick={() => { setEditIcon(code); setShowEditIconPicker(false); }} className={`w-8 h-8 rounded flex items-center justify-center hover:bg-muted ${editIcon === code ? 'bg-primary' : ''}`}>
-                      <CategoryIcon name={code} className={`w-4 h-4 ${editIcon === code ? 'text-primary-foreground' : 'text-muted-foreground'}`} />
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-1.5">
-              {CATEGORY_COLORS.map(c => (
-                <button key={c} type="button" onClick={() => setEditColor(c)} className={`w-6 h-6 rounded-full ${editColor === c ? 'ring-2 ring-offset-1 ring-primary' : ''}`} style={{ backgroundColor: c }}>
-                  {editColor === c && <Check className="w-3 h-3 text-white mx-auto" />}
-                </button>
-              ))}
-            </div>
-          </div>
-      </Modal>
+      <CategoryDialog
+        key={dialog.key}
+        open={dialog.open}
+        onClose={() => setDialog(d => ({ ...d, open: false }))}
+        category={dialog.category}
+        categories={categories}
+        userId={userId}
+        onSaved={handleSaved}
+      />
     </div>
   );
 }

@@ -10,7 +10,8 @@ import { AccountPickerSheet, BankLogo } from '@/components/ui/account-picker-she
 import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { cn, formatCurrency } from '@/lib/utils';
-import { matchCategoryFromText } from '@/lib/transactionSuggestions';
+import { categoryFromRules, suggestCategoryId } from '@/lib/preferences';
+import { usePreferences } from '@/lib/usePreferences';
 import { findCategoryIdByName, guessCategoryName } from '@/lib/utils/importCategorization';
 import { parseAmount } from '@/lib/utils/importParsing';
 
@@ -37,9 +38,11 @@ function PendingCard({ item, onDone, onAccountChange }: {
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const { preferences } = usePreferences();
   const guessedName = guessCategoryName(description);
-  const suggested = (guessedName && findCategoryIdByName(categories, guessedName))
-    || matchCategoryFromText(description, categories)?.id || '';
+  const suggested = !preferences.suggestions.autoCategory ? '' : categoryFromRules(description, preferences.rules, categories)
+    || (guessedName && findCategoryIdByName(categories, guessedName))
+    || suggestCategoryId(description, categories, preferences) || '';
   const categoryId = chosenCategory ?? suggested;
   const category = categories.find(c => c.id === categoryId);
   // Una cuenta borrada o archivada no se ve en la lista: hay que elegir otra, no confirmar a ciegas.

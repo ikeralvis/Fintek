@@ -11,8 +11,8 @@ Complementa a [ROADMAP_MOVIL.md](ROADMAP_MOVIL.md). Tamaños: **S** (una tarde),
 |---|---|---|---|
 | 0 | Probar la navegación en móvil, iPad y PC | Probado; el menú «Más» del iPad, rehecho sin subir | S |
 | 1 | Navegación: barra lateral, barras flotantes y ajustes en columna | Hecho y subido | M |
-| 2 | Componentes estándar (modales, confirmaciones, cabeceras) | En curso: quedan los formularios únicos ([modales](agents/modales.md)) y las cabeceras | M |
-| 3 | Preferencias y reglas propias (incluye los avisos de traspasos) | Pendiente | M |
+| 2 | Componentes estándar (modales, confirmaciones, cabeceras) | Hecho sin subir, salvo `TransactionDialog`, importar extractos y base de selectores ([modales](agents/modales.md)) | M |
+| 3 | Preferencias y reglas propias (incluye los avisos de traspasos) | Primera versión sin subir; SQL ya ejecutado | M |
 | 4 | Importación sencilla | Pendiente | M–L |
 | 5 | Pagos automáticos, estadísticas y presupuestos | Pendiente | M |
 | 6 | Asistente con IA | Pendiente | L |
@@ -41,7 +41,7 @@ La disposición ya hecha está en [agents/responsive-pwa.md](agents/responsive-p
 
 - Modales y confirmaciones: piezas y orden en [agents/modales.md](agents/modales.md).
 - `PageHeader`, `EmptyState`, `Segmented` y `StatCard` comunes.
-- Repaso de estilo sobre esa base, siguiendo [DESIGN.md](../DESIGN.md).
+- Repaso de estilo sobre esa base: [dirección visual nueva](DIRECCION_VISUAL.md), aún en estudio.
 
 ## 3. Ajustable a cada persona
 
@@ -57,6 +57,11 @@ Propuesta:
 - Acciones: descartar este, **no avisar nunca de esta categoría**, no avisar de este concepto.
 - Ajustes → Reglas: activar o desactivar la detección, categorías y palabras excluidas, días de margen.
 - Guardarlo en Supabase (`user_settings`) para que valga en todos los dispositivos.
+
+**Hecho (30/12/2026):** Ajustes → Preferencias, guardado en `user_preferences`: sugerencias sí o no, reglas
+«concepto contiene X → categoría Y», y en traspasos activar, margen, palabras y categorías excluidas. El aviso dice
+su motivo. **Falta:** llevar a Supabase lo descartado, cambiar el concepto por regla, aprender de las correcciones y
+las recomendaciones.
 
 Lo mismo para las sugerencias, hoy fijas en `lib/transactionSuggestions.ts` e
 `lib/utils/importCategorization.ts`: **tus reglas** («si el concepto contiene X → categoría Y, concepto Z»),
@@ -106,7 +111,7 @@ Otras ideas de comodidad en el móvil: [ROADMAP_MOVIL.md](ROADMAP_MOVIL.md#comod
 
 Un asistente como panel que se abre desde cualquier pantalla, con respuestas que incluyan cifras y gráficas, y un
 resumen mensual con dos o tres conclusiones. Modelo, herramientas y reglas de seguridad:
-[ROADMAP_MOVIL.md](ROADMAP_MOVIL.md#3-ia).
+[agents/ia.md](agents/ia.md).
 
 ## 7. Para hacerlo público o venderlo
 

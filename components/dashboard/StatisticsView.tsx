@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { addMonths, addYears, format, getYear, isAfter, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, FileText, Loader2, Wallet } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, FileText, Loader2, Wallet } from 'lucide-react';
 import { Bar, BarChart, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -80,15 +81,13 @@ export default function StatisticsView({ transactions, accounts, categories, use
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </Link>
-          <h1 className="text-base font-semibold text-foreground">Estadísticas</h1>
+      <PageHeader
+        title="Estadísticas"
+        action={
           <DropdownMenu>
             <DropdownMenuTrigger
               disabled={exporting || stats.txCount === 0}
+              aria-label="Exportar"
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50 outline-none"
             >
               {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -103,8 +102,8 @@ export default function StatisticsView({ transactions, accounts, categories, use
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      </div>
+        }
+      />
 
       <div className="max-w-5xl mx-auto px-5 py-6 space-y-5">
         <Link href="/dashboard/cuentas/graficos" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted/60">

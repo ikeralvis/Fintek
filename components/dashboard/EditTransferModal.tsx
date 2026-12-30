@@ -6,7 +6,7 @@ import { Calendar, ChevronDown, ChevronUp, Check, X, Landmark } from 'lucide-rea
 import { toast } from 'sonner';
 import { updateTransfer } from '@/lib/actions/transfers';
 import CategoryIcon from '@/components/ui/CategoryIcon';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { AmountHeroInput } from '@/components/ui/amount-hero-input';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -182,13 +182,23 @@ export default function EditTransferModal({ transaction, categories, accounts, o
     );
 
     return (
-        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-            <DialogContent className="w-full sm:max-w-md p-0 gap-0">
-                <DialogHeader className="px-5 py-4 border-b border-border">
-                    <DialogTitle>Editar Transferencia</DialogTitle>
-                </DialogHeader>
-
-                <div className="p-5 space-y-4">
+        <Modal
+            open
+            onClose={onClose}
+            title="Editar transferencia"
+            className="sm:max-w-md"
+            footer={
+                <>
+                    <Button variant="outline" onClick={onClose} className="flex-1">
+                        Cancelar
+                    </Button>
+                    <Button onClick={handleSubmit} disabled={loading || !canSubmit} className="flex-1">
+                        {loading ? 'Guardando...' : 'Guardar'}
+                    </Button>
+                </>
+            }
+        >
+                <div className="space-y-4">
                     {error && (
                         <div className="rounded-xl border border-accent-500/20 bg-accent-500/10 px-3 py-2 text-xs font-medium text-accent-600 dark:text-accent-400">{error}</div>
                     )}
@@ -290,15 +300,6 @@ export default function EditTransferModal({ transaction, categories, accounts, o
                     </div>
                 </div>
 
-                <DialogFooter className="border-t border-border px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:justify-stretch sm:pb-4">
-                    <Button variant="outline" onClick={onClose} className="flex-1">
-                        Cancelar
-                    </Button>
-                    <Button onClick={handleSubmit} disabled={loading || !canSubmit} className="flex-1">
-                        {loading ? 'Guardando...' : 'Guardar'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        </Modal>
     );
 }

@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation';
 import { Calendar, ChevronDown, ChevronRight, ChevronUp, Landmark } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import CategoryIcon from '@/components/ui/CategoryIcon';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { AmountHeroInput } from '@/components/ui/amount-hero-input';
 import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
 import { useDashboard } from '@/lib/DashboardContext';
-import { matchCategoryFromText } from '@/lib/transactionSuggestions';
+import { suggestCategoryId } from '@/lib/preferences';
+import { usePreferences } from '@/lib/usePreferences';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
 import { cn, formatCurrency } from '@/lib/utils';
 import SharedExpenseFields from '@/components/dashboard/SharedExpenseFields';
@@ -85,13 +86,15 @@ export default function EditTransactionModal({ transaction, categories, accounts
     );
     const selectedAccount = accounts.find(a => a.id === accountId);
 
+    const { preferences } = usePreferences();
+
     const handleDescriptionChange = (value: string) => {
         setDescription(value);
         if (!categoryId || categoryId === autoCategoryIdRef.current) {
-            const match = matchCategoryFromText(value, categories);
-            if (match && match.id !== categoryId) {
-                setCategoryId(match.id);
-                autoCategoryIdRef.current = match.id;
+            const match = suggestCategoryId(value, categories, preferences);
+            if (match && match !== categoryId) {
+                setCategoryId(match);
+                autoCategoryIdRef.current = match;
             }
         }
     };
@@ -150,13 +153,34 @@ export default function EditTransactionModal({ transaction, categories, accounts
     };
 
     return (
-        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-            <DialogContent className="w-full sm:max-w-md p-0 gap-0 overflow-x-hidden">
-                <DialogHeader className="px-5 py-4 border-b border-border">
-                    <DialogTitle>Editar Transacción</DialogTitle>
-                </DialogHeader>
-
-                <div className="p-5 space-y-4">
+        <Modal
+            open
+            onClose={onClose}
+            title="Editar movimiento"
+            className="sm:max-w-md"
+            footer={
+                <>
+                    <Button variant="outline" onClick={onClose} className="flex-1">
+                        Cancelar
+                    </Button>
+                    <Button
+                        onClick={handleSubmit}
+                        disabled={loading || !canSubmit}
+                        className={cn(
+                            'flex-1 disabled:opacity-100',
+                            !canSubmit || loading
+                                ? 'bg-muted text-muted-foreground hover:bg-muted'
+                                : type === 'income'
+                                    ? 'bg-emerald-600 text-white hover:bg-emerald-600/90'
+                                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                        )}
+                    >
+                        {loading ? 'Guardando...' : 'Guardar'}
+                    </Button>
+                </>
+            }
+        >
+                <div className="space-y-4">
                     {/* Type Toggle */}
                     <Tabs value={type} onValueChange={(v) => setType(v as 'expense' | 'income')}>
                         <TabsList className="w-full">
@@ -306,26 +330,6 @@ export default function EditTransactionModal({ transaction, categories, accounts
                     frequentIds={frequentCategoryIds}
                 />
 
-                <DialogFooter className="border-t border-border px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:justify-stretch sm:pb-4">
-                    <Button variant="outline" onClick={onClose} className="flex-1">
-                        Cancelar
-                    </Button>
-                    <Button
-                        onClick={handleSubmit}
-                        disabled={loading || !canSubmit}
-                        className={cn(
-                            'flex-1 disabled:opacity-100',
-                            !canSubmit || loading
-                                ? 'bg-muted text-muted-foreground hover:bg-muted'
-                                : type === 'income'
-                                    ? 'bg-emerald-600 text-white hover:bg-emerald-600/90'
-                                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                        )}
-                    >
-                        {loading ? 'Guardando...' : 'Guardar'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        </Modal>
     );
 }

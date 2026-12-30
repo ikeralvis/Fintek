@@ -4,7 +4,7 @@ import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-    ArrowLeft, Star, Trash2,
+    Star, Trash2,
     ChevronLeft, ChevronRight,
     Calendar, Database, Loader2, PiggyBank
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { cancelAccount } from '@/lib/actions/accounts';
 import { deleteTransfer } from '@/lib/actions/transfers';
 import CategoryIcon from '@/components/ui/CategoryIcon';
+import { PageHeader } from '@/components/ui/page-header';
 import EditTransactionModal from './EditTransactionModal';
 import EditTransferModal from './EditTransferModal';
 import ImportTransactionsModal from './ImportTransactionsModal';
@@ -312,36 +313,35 @@ export default function AccountDetailView({ account, initialTransactions, catego
 
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
-            {/* Header */}
-            <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-                <div className="max-w-4xl mx-auto flex items-center justify-between">
-                    <button onClick={() => router.back()} className="p-2 -ml-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-                        <ArrowLeft className="w-5 h-5" />
+            <PageHeader
+                title={account.name}
+                back={() => router.back()}
+                width="max-w-4xl"
+                action={<>
+                    <button
+                        onClick={() => setIsImportModalOpen(true)}
+                        aria-label="Importar movimientos"
+                        className="p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                        <Database className="w-5 h-5" />
                     </button>
-                    <h1 className="text-sm font-semibold text-foreground truncate mx-3">{account.name}</h1>
-                    <div className="flex items-center gap-1">
-                        <button
-                            onClick={() => setIsImportModalOpen(true)}
-                            className="p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                            <Database className="w-5 h-5" />
-                        </button>
-                        <button
-                            onClick={toggleFavorite}
-                            className={`p-2 rounded-xl transition-colors ${isFavorite ? 'text-amber-500' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
-                        >
-                            <Star className={`w-5 h-5 ${isFavorite ? 'fill-amber-500' : ''}`} />
-                        </button>
-                        <button
-                            onClick={handleCancelAccount}
-                            disabled={isDeleting}
-                            className="p-2 rounded-xl hover:bg-destructive/10 text-destructive transition-colors"
-                        >
-                            <Trash2 className="w-5 h-5" />
-                        </button>
-                    </div>
-                </div>
-            </div>
+                    <button
+                        onClick={toggleFavorite}
+                        aria-label={isFavorite ? 'Quitar de favoritas' : 'Marcar como favorita'}
+                        className={`p-2 rounded-xl transition-colors ${isFavorite ? 'text-amber-500' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                    >
+                        <Star className={`w-5 h-5 ${isFavorite ? 'fill-amber-500' : ''}`} />
+                    </button>
+                    <button
+                        onClick={handleCancelAccount}
+                        disabled={isDeleting}
+                        aria-label="Cancelar cuenta"
+                        className="p-2 rounded-xl hover:bg-destructive/10 text-destructive transition-colors"
+                    >
+                        <Trash2 className="w-5 h-5" />
+                    </button>
+                </>}
+            />
 
             <div className="px-5 space-y-4 max-w-4xl mx-auto pt-5">
                 {/* Card compacta: balance + mini-badges + resplandor ambiental del color de cuenta */}

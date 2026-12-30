@@ -2,6 +2,8 @@
 
 El aspecto: qué color, forma y movimiento usar. Qué componente usar está en [docs/agents/componentes.md](docs/agents/componentes.md) y la disposición por tamaño de pantalla en [docs/agents/responsive-pwa.md](docs/agents/responsive-pwa.md).
 
+Hay un rediseño en estudio, sin aplicar: [docs/DIRECCION_VISUAL.md](docs/DIRECCION_VISUAL.md).
+
 **Carácter**: sobrio y neutro (zinc), acento monocromo, como una app de iOS. El color solo se usa cuando significa algo. Es una herramienta de uso diario: primero leer cifras, sin adornos.
 
 ## Color

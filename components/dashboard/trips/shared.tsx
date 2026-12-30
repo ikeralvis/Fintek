@@ -1,44 +1,9 @@
 'use client';
 
-import { useId } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 import { cn, formatCurrency } from '@/lib/utils';
 
-export function Segmented<T extends string>({ options, value, onChange, label }: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-  label: string;
-}) {
-  const id = useId();
-  const reduce = useReducedMotion();
-  return (
-    <div role="group" aria-label={label} className="flex rounded-xl bg-muted p-1">
-      {options.map(o => {
-        const active = o.value === value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(o.value)}
-            className={cn('relative min-h-9 flex-1 rounded-lg px-3 text-sm font-medium transition-colors', active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
-          >
-            {active && (
-              <motion.span
-                layoutId={id}
-                className="absolute inset-0 rounded-lg border border-border bg-card"
-                transition={reduce ? { duration: 0 } : { type: 'spring', duration: 0.35, bounce: 0.1 }}
-              />
-            )}
-            <span className="relative">{o.label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+export { Segmented } from '@/components/ui/segmented';
 
 export type Category = { id: string; name: string; icon?: string; color?: string };
 

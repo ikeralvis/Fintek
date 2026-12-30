@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { PageHeader } from '@/components/ui/page-header';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
-  AlertTriangle, ArrowLeft, CheckCircle2, ChevronDown, Info, PiggyBank, Shield, SlidersHorizontal, Target,
+  AlertTriangle, CheckCircle2, ChevronDown, Info, PiggyBank, Shield, SlidersHorizontal, Target,
 } from 'lucide-react';
 import { useDashboard } from '@/lib/DashboardContext';
 import { getCachedAverages, invalidateHomeData, setCachedAverages, useHomeData } from '@/lib/useHomeData';
@@ -59,24 +59,21 @@ export default function BudgetsPageClient() {
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </Link>
-          <div className="text-center min-w-0">
-            <h1 className="text-base font-semibold text-foreground leading-tight">Presupuestos</h1>
-            <p className="text-xs text-muted-foreground capitalize">{monthLabel}</p>
-          </div>
+      <PageHeader
+        title="Presupuestos"
+        subtitle={monthLabel}
+        width="max-w-4xl"
+        action={
           <button
             onClick={() => setEditorOpen(true)}
+            aria-label="Configurar"
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
           >
             <SlidersHorizontal className="w-4 h-4" />
             <span className="hidden sm:inline">Configurar</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="max-w-4xl mx-auto px-5 py-6 space-y-5">
         {!month ? (

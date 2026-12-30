@@ -5,7 +5,7 @@ import { format, parseISO, addDays, subDays } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Check, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { fold } from '@/lib/countries';
 import { tripDateRange, tripSpend, type Trip, type TripLinks, type TripTx } from '@/lib/trips';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -84,17 +84,15 @@ export default function TripTransactionPicker({ trip, trips, links, transactions
   };
 
   return (
-    <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="flex h-[min(92dvh,calc(var(--vvh,100dvh)-0.5rem))] max-h-none flex-col gap-0 overflow-hidden p-0 sm:h-[min(80dvh,44rem)]"
-        onOpenAutoFocus={e => e.preventDefault()}
-      >
-        <div className="space-y-3 border-b border-border p-4">
-          <div className="pr-8">
-            <DialogTitle className="text-base">Movimientos de {trip.name}</DialogTitle>
-            <p className="mt-1 text-xs text-muted-foreground">{tripDateRange(trip)}</p>
-          </div>
+    <Modal
+      open
+      onClose={onClose}
+      title={`Movimientos de ${trip.name}`}
+      description={tripDateRange(trip)}
+      className="h-[min(92dvh,calc(var(--vvh,100dvh)-0.5rem))] max-h-none sm:h-[min(80dvh,44rem)]"
+      onOpenAutoFocus={e => e.preventDefault()}
+      toolbar={
+        <>
           <label className="flex items-center gap-2 rounded-xl bg-muted px-3">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
@@ -119,16 +117,27 @@ export default function TripTransactionPicker({ trip, trips, links, transactions
               </button>
             )}
           </div>
-        </div>
-
-        <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain">
+        </>
+      }
+      footer={
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="h-12 w-full rounded-xl bg-primary text-sm font-semibold tabular-nums text-primary-foreground transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transform-none"
+          >
+            {saving ? 'Guardando…' : `Guardar · ${plural(selected.size, 'movimiento', 'movimientos')} · ${formatCurrency(total)}`}
+          </button>
+      }
+    >
+        <ul className="-mx-6 divide-y divide-border">
           {list.slice(0, limit).map(t => {
             const cat = t.category_id ? catById.get(t.category_id) : undefined;
             const checked = selected.has(t.id);
             const other = links.get(t.id) && links.get(t.id) !== trip.id ? tripName.get(links.get(t.id)!) : null;
             return (
               <li key={t.id}>
-                <button type="button" role="checkbox" aria-checked={checked} onClick={() => toggle(t.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/60">
+                <button type="button" role="checkbox" aria-checked={checked} onClick={() => toggle(t.id)} className="flex w-full items-center gap-3 px-6 py-2.5 text-left hover:bg-muted/60">
                   <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors', checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40')}>
                     {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                   </span>
@@ -159,17 +168,6 @@ export default function TripTransactionPicker({ trip, trips, links, transactions
           )}
         </ul>
 
-        <div className="border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving}
-            className="h-12 w-full rounded-xl bg-primary text-sm font-semibold tabular-nums text-primary-foreground transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transform-none"
-          >
-            {saving ? 'Guardando…' : `Guardar · ${plural(selected.size, 'movimiento', 'movimientos')} · ${formatCurrency(total)}`}
-          </button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }

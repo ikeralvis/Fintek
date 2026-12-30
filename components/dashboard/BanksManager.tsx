@@ -2,19 +2,10 @@
 
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState } from 'react';
-import { Plus, Trash2, Building2, AlertCircle, Check, Edit2 } from 'lucide-react';
+import { Plus, Trash2, Building2, Edit2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
-
-type Bank = {
-  id: string;
-  name: string;
-  user_id: string;
-  created_at: string;
-  color?: string;
-  logo_url?: string;
-};
+import { EmptyState } from '@/components/ui/empty-state';
+import BankDialog, { type Bank } from './BankDialog';
 
 type Props = {
   initialBanks: Bank[];
@@ -22,131 +13,16 @@ type Props = {
   onBanksUpdate?: () => void;
 };
 
-const BANK_COLORS = [
-  { value: '#EC0000', label: 'Rojo' },
-  { value: '#004481', label: 'Azul Oscuro' },
-  { value: '#0070CE', label: 'Azul Claro' },
-  { value: '#0099CC', label: 'Cyan' },
-  { value: '#FF6200', label: 'Naranja' },
-  { value: '#FF0000', label: 'Rojo Vivo' },
-  { value: '#000000', label: 'Negro' },
-  { value: '#00D1B2', label: 'Turquesa' },
-  { value: '#ED0080', label: 'Rosa' },
-  { value: '#10B981', label: 'Verde' },
-  { value: '#8B5CF6', label: 'Violeta' },
-  { value: '#6B7280', label: 'Gris' },
-];
-
-const BANK_LOGOS: Record<string, string> = {
-  'BBVA': 'https://logos-world.net/wp-content/uploads/2021/02/BBVA-Logo.png',
-  'Santander': 'https://logos-world.net/wp-content/uploads/2020/11/Santander-Logo.png',
-  'CaixaBank': 'https://logos-world.net/wp-content/uploads/2020/12/CaixaBank-Logo-700x394.png',
-  'ING': 'https://logos-world.net/wp-content/uploads/2023/02/ING-Logo-500x281.png',
-  'Kutxabank': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Kutxabank.svg/960px-Kutxabank.svg.png',
-  'Ibercaja': 'https://logos-world.net/wp-content/uploads/2020/12/Ibercaja-Logo.png',
-  'Abanca': 'https://logos-world.net/wp-content/uploads/2020/12/Abanca-Logo.png',
-  'Laboral Kutxa': 'https://upload.wikimedia.org/wikipedia/commons/7/74/Logo_Laboral_Kutxa.JPG',
-  'Revolut': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Revolut_logo.svg/2560px-Revolut_logo.svg.png',
-};
-
 export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Props) {
   const [banks, setBanks] = useState<Bank[]>(initialBanks);
-  const [showForm, setShowForm] = useState(false);
-  const [newBankName, setNewBankName] = useState('');
-  const [newBankColor, setNewBankColor] = useState('#0070CE');
-  const [newBankLogo, setNewBankLogo] = useState('');
-  const [selectedBank, setSelectedBank] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const [editingBankId, setEditingBankId] = useState<string | null>(null);
-  const [editBankName, setEditBankName] = useState('');
-  const [editBankColor, setEditBankColor] = useState('');
-  const [editBankLogo, setEditBankLogo] = useState('');
+  const [dialog, setDialog] = useState<{ key: number; open: boolean; bank?: Bank }>({ key: 0, open: false });
+  const openDialog = (bank?: Bank) => setDialog(d => ({ key: d.key + 1, open: true, bank }));
 
   const supabase = createClient();
 
-  const resetForm = () => {
-    setNewBankName('');
-    setNewBankColor('#0070CE');
-    setNewBankLogo('');
-    setSelectedBank('');
-    setError('');
-    setShowForm(false);
-  };
-
-  const handleAddBank = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    const trimmedName = newBankName.trim();
-
-    if (!trimmedName) {
-      setError('El nombre del banco no puede estar vacío');
-      return;
-    }
-
-    if (banks.some(bank => bank.name.toLowerCase() === trimmedName.toLowerCase())) {
-      setError('Este banco ya existe');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { data, error } = await supabase
-        .from('banks')
-        .insert([{
-          name: trimmedName,
-          user_id: userId,
-          color: newBankColor,
-          logo_url: newBankLogo || null,
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      if (data) {
-        setBanks([...banks, data]);
-        resetForm();
-        if (onBanksUpdate) onBanksUpdate();
-      }
-    } catch (err: any) {
-      setError(err.message || 'Error al añadir el banco');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleUpdateBank = async (bankId: string) => {
-    if (!editBankName.trim()) return;
-
-    setLoading(true);
-    try {
-      const { error } = await supabase
-        .from('banks')
-        .update({
-          name: editBankName.trim(),
-          color: editBankColor,
-          logo_url: editBankLogo || null
-        })
-        .eq('id', bankId);
-
-      if (error) throw error;
-
-      setBanks(banks.map(b =>
-        b.id === bankId
-          ? { ...b, name: editBankName.trim(), color: editBankColor, logo_url: editBankLogo || undefined }
-          : b
-      ));
-      setEditingBankId(null);
-      if (onBanksUpdate) onBanksUpdate();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+  const handleSaved = (saved: Bank) => {
+    setBanks(list => (list.some(b => b.id === saved.id) ? list.map(b => (b.id === saved.id ? saved : b)) : [...list, saved]));
+    onBanksUpdate?.();
   };
 
   const handleDeleteBank = async (bankId: string, bankName: string) => {
@@ -167,20 +43,11 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
     }
   };
 
-  const startEditing = (bank: Bank) => {
-    setEditingBankId(bank.id);
-    setEditBankName(bank.name);
-    setEditBankColor(bank.color || '#0070CE');
-    setEditBankLogo(bank.logo_url || '');
-  };
-
-  const editingBank = banks.find(b => b.id === editingBankId);
-
   return (
     <div className="space-y-8 max-w-3xl">
       {/* Botón para añadir */}
       <button
-        onClick={() => setShowForm(true)}
+        onClick={() => openDialog()}
         className="w-full p-6 rounded-2xl border-2 border-dashed border-border text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors flex items-center justify-center gap-3 group"
       >
         <div className="w-10 h-10 rounded-full bg-muted group-hover:bg-muted flex items-center justify-center transition-colors">
@@ -189,178 +56,15 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
         <span className="font-semibold">Añadir Banco</span>
       </button>
 
-      {/* Formulario de alta: Bottom Sheet (100% ancho en móvil, centrado en desktop) */}
-      <Modal
-        open={showForm}
-        onClose={resetForm}
-        title="Añadir banco"
-        className="sm:max-w-md"
-        footer={
-          <>
-            <Button type="button" variant="secondary" size="lg" onClick={resetForm}>Cancelar</Button>
-            <Button type="submit" form="bank-form" size="lg" disabled={loading}>{loading ? 'Guardando...' : 'Crear banco'}</Button>
-          </>
-        }
-      >
-          <form id="bank-form" onSubmit={handleAddBank} className="space-y-5">
-            <div>
-              <label htmlFor="bank-select" className="block text-sm font-semibold text-foreground mb-3">Banco</label>
-              <select
-                id="bank-select"
-                value={selectedBank}
-                onChange={(e) => {
-                  const bank = e.target.value;
-                  setSelectedBank(bank);
-                  if (bank && BANK_LOGOS[bank]) {
-                    setNewBankName(bank);
-                    setNewBankLogo(BANK_LOGOS[bank]);
-                  } else {
-                    setNewBankName('');
-                    setNewBankLogo('');
-                  }
-                }}
-                className="w-full px-4 py-3 border border-border rounded-xl bg-muted/60 text-foreground font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
-              >
-                <option value="">Seleccionar banco...</option>
-                {Object.keys(BANK_LOGOS).map((bank) => (
-                  <option key={bank} value={bank}>{bank}</option>
-                ))}
-                <option value="other">Otro banco</option>
-              </select>
-              <input
-                id="bank-name"
-                type="text"
-                value={newBankName}
-                onChange={(e) => setNewBankName(e.target.value)}
-                placeholder="Nombre del banco"
-                className="w-full mt-2 px-4 py-3 border border-border rounded-xl bg-muted/60 text-foreground font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
-                disabled={loading}
-                autoFocus
-              />
-            </div>
-
-            <div>
-              <label htmlFor="color-picker" className="block text-sm font-semibold text-foreground mb-3">Color</label>
-              <div id="color-picker" className="mb-4 h-12 rounded-xl transition-all" style={{ backgroundColor: newBankColor }} />
-              <div className="grid grid-cols-4 gap-3">
-                {BANK_COLORS.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    onClick={() => setNewBankColor(c.value)}
-                    className={`w-12 h-12 rounded-xl transition-all ${
-                      newBankColor === c.value
-                        ? 'ring-2 ring-offset-2 ring-primary scale-110'
-                        : 'hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: c.value }}
-                    title={c.label}
-                  >
-                    {newBankColor === c.value && <Check className="w-6 h-6 text-white mx-auto" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="logo-select" className="block text-sm font-semibold text-foreground mb-3">Logo (Opcional)</label>
-              <select
-                id="logo-select"
-                value={newBankLogo}
-                onChange={(e) => setNewBankLogo(e.target.value)}
-                className="w-full px-4 py-3 border border-border rounded-xl bg-muted/60 text-foreground font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all mb-2"
-              >
-                <option value="">Sin logo</option>
-                {Object.entries(BANK_LOGOS).map(([name, url]) => (
-                  <option key={name} value={url}>{name}</option>
-                ))}
-              </select>
-              <input
-                type="url"
-                value={newBankLogo}
-                onChange={(e) => setNewBankLogo(e.target.value)}
-                placeholder="O URL personalizada..."
-                className="w-full px-4 py-3 border border-border rounded-xl bg-muted/60 text-foreground font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
-              />
-            </div>
-
-            {error && (
-              <div className="flex items-center gap-2 p-4 bg-accent-500/10 rounded-xl border border-accent-500/20">
-                <AlertCircle className="w-5 h-5 text-accent-600 dark:text-accent-400 shrink-0" />
-                <p className="text-sm text-accent-700 dark:text-accent-400 font-medium">{error}</p>
-              </div>
-            )}
-
-          </form>
-      </Modal>
-
-      {/* Edición: mismo patrón Bottom Sheet */}
-      <Modal
-        open={!!editingBankId}
-        onClose={() => setEditingBankId(null)}
-        title="Editar banco"
-        className="sm:max-w-md"
-        footer={
-          editingBank && (
-            <>
-              <Button type="button" variant="secondary" size="lg" onClick={() => setEditingBankId(null)}>Cancelar</Button>
-              <Button type="button" size="lg" disabled={loading} onClick={() => handleUpdateBank(editingBank.id)}>{loading ? 'Guardando...' : 'Guardar'}</Button>
-            </>
-          )
-        }
-      >
-          {editingBank && (
-            <div className="space-y-5">
-              <input
-                type="text"
-                value={editBankName}
-                onChange={(e) => setEditBankName(e.target.value)}
-                className="w-full px-4 py-2.5 border border-border rounded-xl bg-muted/60 text-sm font-medium text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-                autoFocus
-              />
-
-              <div>
-                <div className="h-12 rounded-xl transition-all mb-3" style={{ backgroundColor: editBankColor }} />
-                <div className="grid grid-cols-4 gap-2">
-                  {BANK_COLORS.map((c) => (
-                    <button
-                      key={c.value}
-                      type="button"
-                      onClick={() => setEditBankColor(c.value)}
-                      className={`w-11 h-11 rounded-lg transition-all ${
-                        editBankColor === c.value
-                          ? 'ring-2 ring-offset-1 ring-primary scale-105'
-                          : ''
-                      }`}
-                      style={{ backgroundColor: c.value }}
-                    >
-                      {editBankColor === c.value && <Check className="w-5 h-5 text-white mx-auto" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <select
-                value={editBankLogo}
-                onChange={(e) => setEditBankLogo(e.target.value)}
-                className="w-full px-3 py-2.5 border border-border rounded-lg text-sm font-medium bg-muted/60 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-              >
-                <option value="">Sin logo</option>
-                {Object.entries(BANK_LOGOS).map(([name, url]) => (
-                  <option key={name} value={url}>{name}</option>
-                ))}
-              </select>
-
-              <input
-                type="url"
-                value={editBankLogo}
-                onChange={(e) => setEditBankLogo(e.target.value)}
-                placeholder="URL personalizada..."
-                className="w-full px-3 py-2.5 border border-border rounded-lg text-sm font-medium bg-muted/60 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-              />
-            </div>
-          )}
-      </Modal>
+      <BankDialog
+        key={dialog.key}
+        open={dialog.open}
+        onClose={() => setDialog(d => ({ ...d, open: false }))}
+        bank={dialog.bank}
+        banks={banks}
+        userId={userId}
+        onSaved={handleSaved}
+      />
 
       {/* Lista de bancos */}
       <div className="space-y-3">
@@ -369,10 +73,7 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
         </h3>
 
         {banks.length === 0 ? (
-          <div className="text-center py-12 px-6">
-            <Building2 className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-            <p className="text-muted-foreground">No hay bancos creados</p>
-          </div>
+          <EmptyState icon={Building2} title="No hay bancos creados" />
         ) : (
           <div className="space-y-2">
             {banks.map((bank) => (
@@ -403,7 +104,7 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
 
                 <div className="flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                   <button
-                    onClick={() => startEditing(bank)}
+                    onClick={() => openDialog(bank)}
                     className="p-2 hover:bg-primary/10 rounded-lg text-primary transition-colors"
                     title={bank.logo_url ? bank.name : undefined}
                   >

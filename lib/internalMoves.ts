@@ -3,6 +3,7 @@
  * transferencia. Inflan a la vez los gastos y los ingresos de Estadísticas (y Presupuestos).
  */
 import { differenceInCalendarDays, parseISO } from 'date-fns';
+import { DEFAULT_PREFERENCES, normalizeText, type Preferences } from '@/lib/preferences';
 
 export type MoveTx = {
   id: string;
@@ -19,10 +20,15 @@ export type LoneMove = { expense: MoveTx; reason: 'category' | 'description' };
 
 /** Conceptos típicos de un traspaso entre cuentas propias. */
 const TRANSFER_WORDS = /(aportaci|traspas|transferenc|ahorro|fondo|inversi|hucha|broker|bróker)/i;
-const PAIR_WINDOW_DAYS = 2;
 
-export function findInternalMoves(transactions: MoveTx[], dismissed: Set<string> = new Set()) {
-  const expenses = transactions.filter(t => t.type === 'expense' && !dismissed.has(t.id));
+export function findInternalMoves(
+  transactions: MoveTx[],
+  dismissed: Set<string> = new Set(),
+  { dayMargin, excludedCategoryIds, excludedWords }: Preferences['internalMoves'] = DEFAULT_PREFERENCES.internalMoves,
+) {
+  const words = excludedWords.map(normalizeText);
+  const ignored = (t: MoveTx) => excludedCategoryIds.includes(t.category_id ?? '') || words.some(w => normalizeText(t.description ?? '').includes(w));
+  const expenses = transactions.filter(t => t.type === 'expense' && !dismissed.has(t.id) && !ignored(t));
   const incomes = transactions.filter(t => t.type === 'income' && !dismissed.has(t.id));
 
   // 1) Parejas: mismo importe, cuentas distintas, ±2 días (se empareja con el más cercano).
@@ -36,7 +42,7 @@ export function findInternalMoves(transactions: MoveTx[], dismissed: Set<string>
       if (usedIncome.has(i.id) || !e.account_id || !i.account_id || i.account_id === e.account_id) continue;
       if (Math.abs(Number(i.amount) - Number(e.amount)) > 0.005) continue;
       const dist = Math.abs(differenceInCalendarDays(parseISO(i.transaction_date.slice(0, 10)), parseISO(e.transaction_date.slice(0, 10))));
-      if (dist <= PAIR_WINDOW_DAYS && dist < bestDist) { best = i; bestDist = dist; }
+      if (dist <= dayMargin && dist < bestDist) { best = i; bestDist = dist; }
     }
     if (best) {
       usedIncome.add(best.id);

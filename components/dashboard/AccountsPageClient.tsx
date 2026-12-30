@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useDashboard } from '@/lib/DashboardContext';
-import { ArrowLeft, Wallet, ChevronDown, Star, PieChart } from 'lucide-react';
+import { Wallet, ChevronDown, Star, PieChart } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import CreateAccountButton from './CreateAccountButton';
@@ -44,16 +46,7 @@ export default function AccountsPageClient({ banks }: { readonly banks: Bank[] }
 
     return (
         <div className="min-h-screen bg-background pb-32 md:pb-8">
-            {/* Header */}
-            <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-                <div className="max-w-6xl mx-auto flex items-center justify-between">
-                    <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors">
-                        <ArrowLeft className="w-5 h-5 text-foreground" />
-                    </Link>
-                    <h1 className="text-lg font-semibold text-foreground">Mis Cuentas</h1>
-                    <CreateAccountButton banks={banks} />
-                </div>
-            </div>
+            <PageHeader title="Mis Cuentas" width="max-w-6xl" action={<CreateAccountButton banks={banks} />} />
 
             <div className="px-5 space-y-5 max-w-6xl mx-auto pt-5">
                 {/* Total Balance */}
@@ -151,13 +144,7 @@ export default function AccountsPageClient({ banks }: { readonly banks: Bank[] }
                     })}
 
                     {accounts.length === 0 && (
-                        <div className="text-center py-16">
-                            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Wallet className="w-8 h-8 text-muted-foreground" />
-                            </div>
-                            <p className="text-muted-foreground font-medium mb-1">No tienes cuentas</p>
-                            <p className="text-sm text-muted-foreground">Pulsa + para crear tu primera cuenta</p>
-                        </div>
+                        <EmptyState icon={Wallet} title="No tienes cuentas" description="Pulsa + para crear tu primera cuenta" />
                     )}
                 </div>
             </div>

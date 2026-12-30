@@ -13,6 +13,7 @@ import { invalidateHomeData } from '@/lib/useHomeData';
 import { invalidateYearTransactions } from '@/lib/useYearTransactions';
 import { cn, formatCurrency as fmt } from '@/lib/utils';
 import { BankLogo } from '@/components/ui/account-picker-sheet';
+import { usePreferences } from '@/lib/usePreferences';
 
 type Account = { id: string; name: string; banks?: { name?: string; color?: string; logo_url?: string | null } | null };
 
@@ -31,12 +32,13 @@ export default function InternalMovesCard({ transactions, accounts, year }: { tr
   const { refreshData } = useDashboard();
   const raw = useSyncExternalStore(subscribe, readRaw, () => '[]');
   const dismissed = useMemo(() => { try { return new Set<string>(JSON.parse(raw)); } catch { return new Set<string>(); } }, [raw]);
-  const { pairs, lone, inflated } = useMemo(() => findInternalMoves(transactions, dismissed), [transactions, dismissed]);
+  const { preferences: { internalMoves: rules } } = usePreferences();
+  const { pairs, lone, inflated } = useMemo(() => findInternalMoves(transactions, dismissed, rules), [transactions, dismissed, rules]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [destinations, setDestinations] = useState<Record<string, string>>({});
 
-  if (pairs.length + lone.length === 0) return null;
+  if (!rules.enabled || pairs.length + lone.length === 0) return null;
 
   /** Logo/siglas del banco + nombre de la cuenta. */
   const AccountTag = ({ id }: { id?: string | null }) => {
@@ -119,7 +121,7 @@ export default function InternalMovesCard({ transactions, accounts, year }: { tr
           {lone.length > 0 && (
             <div className="space-y-2">
               <p className="text-[11px] font-semibold text-muted-foreground">Gastos que parecen aportaciones a otra cuenta</p>
-              {lone.map(({ expense: e }) => {
+              {lone.map(({ expense: e, reason }) => {
                 const dest = destinations[e.id] ?? '';
                 return (
                   <div key={e.id} className="rounded-xl bg-card border border-border p-3">
@@ -127,7 +129,9 @@ export default function InternalMovesCard({ transactions, accounts, year }: { tr
                       <span className="text-sm font-medium text-foreground truncate">{e.description?.trim() || 'Sin concepto'}</span>
                       <span className="text-sm font-bold tabular-nums text-foreground shrink-0">{fmt(Number(e.amount))}</span>
                     </div>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{dateLabel(e.transaction_date)}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {dateLabel(e.transaction_date)} · {reason === 'category' ? 'su categoría se usa en traspasos' : 'el concepto suena a traspaso'}
+                    </p>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-foreground min-w-0">
                       <span className="text-muted-foreground shrink-0">Desde</span> <AccountTag id={e.account_id} />
                     </p>
@@ -159,7 +163,7 @@ export default function InternalMovesCard({ transactions, accounts, year }: { tr
           )}
 
           <p className="text-[11px] text-muted-foreground">
-            Convertir no cambia el saldo de ninguna cuenta: solo deja de contarlo como gasto e ingreso.
+            Convertir no cambia el saldo de ninguna cuenta: solo deja de contarlo como gasto e ingreso. Ajusta estos avisos en Configuración → Preferencias.
           </p>
         </div>
       )}

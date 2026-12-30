@@ -12,7 +12,9 @@ import CategoryIcon from '@/components/ui/CategoryIcon';
 import { AmountHeroInput } from '@/components/ui/amount-hero-input';
 import { CategoryPickerSheet } from '@/components/ui/category-picker-sheet';
 import { useDashboard } from '@/lib/DashboardContext';
-import { SUGGESTIONS, findCategoryByName, matchCategoryFromText, type Suggestion } from '@/lib/transactionSuggestions';
+import { SUGGESTIONS, findCategoryByName, type Suggestion } from '@/lib/transactionSuggestions';
+import { suggestCategoryId } from '@/lib/preferences';
+import { usePreferences } from '@/lib/usePreferences';
 import { getFrequentCategoryIds } from '@/lib/frequentCategories';
 import { cn } from '@/lib/utils';
 import { todayLocal } from '@/lib/utils/localDate';
@@ -107,6 +109,8 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const { preferences } = usePreferences();
+
   const handleDescriptionChange = (value: string) => {
     setDescription(value);
 
@@ -114,10 +118,10 @@ export default function TransactionForm({ accounts: accountsProp, categories: ca
     // misma auto-detección, cada pulsación intenta encontrar la categoría que mejor encaja
     // con lo que se lleva escrito, sin esperar a que el usuario elija una sugerencia.
     if (!categoryId || categoryId === autoCategoryIdRef.current) {
-      const match = matchCategoryFromText(value, categories);
-      if (match && match.id !== categoryId) {
-        setCategoryId(match.id);
-        autoCategoryIdRef.current = match.id;
+      const match = suggestCategoryId(value, categories, preferences);
+      if (match && match !== categoryId) {
+        setCategoryId(match);
+        autoCategoryIdRef.current = match;
       }
     }
 

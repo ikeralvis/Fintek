@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ArrowLeft } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { motion, useReducedMotion } from 'motion/react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -39,15 +40,7 @@ export default function NetWorthView({ accounts, data, today, incomplete }: {
 
   return (
     <div className={cn('min-h-screen bg-background pb-32 md:pb-8', PALETTE)}>
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard/cuentas" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver a cuentas">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </Link>
-          <h1 className="text-lg font-semibold text-foreground">Patrimonio</h1>
-          <div className="w-9" />
-        </div>
-      </div>
+      <PageHeader title="Patrimonio" back="/dashboard/cuentas" backLabel="Volver a cuentas" />
 
       <div className="max-w-5xl mx-auto px-5 pt-5">
         {incomplete && (
@@ -56,10 +49,7 @@ export default function NetWorthView({ accounts, data, today, incomplete }: {
           </p>
         )}
         {accounts.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-border p-12 text-center">
-            <p className="text-sm font-medium text-foreground">Aún no tienes cuentas</p>
-            <p className="text-xs text-muted-foreground mt-1">Crea una en Cuentas para ver el reparto.</p>
-          </div>
+          <EmptyState title="Aún no tienes cuentas" description="Crea una en Cuentas para ver el reparto." />
         ) : (
           <div className="md:grid md:grid-cols-2 md:gap-5 md:items-start space-y-5 md:space-y-0">
             <div className="space-y-5">

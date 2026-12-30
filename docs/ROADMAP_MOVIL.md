@@ -79,27 +79,7 @@ Antes de decidir, probar con 20 o 30 capturas reales y contar aciertos. Si no ll
 
 ### Asistente con tool calling
 
-Escribir "ayer 12 € en el bar con la cuenta de Kutxa" y que prepare el movimiento. O preguntar
-"¿cuánto llevo en restaurantes este año?".
-
-| Herramienta | Tipo |
-|---|---|
-| `buscar_movimientos`, `resumen_por_categoria`, `saldos` | Lectura |
-| `proponer_movimiento`, `proponer_traspaso`, `proponer_categoria` | Propuesta: muestra una tarjeta y tú confirmas |
-
-Reglas de diseño:
-
-- El modelo **nunca escribe** en la base de datos; confirma el usuario y escribe el código actual.
-- Las herramientas usan la sesión del usuario (RLS), nunca la clave `service_role`.
-- Validar con Zod todo lo que devuelva el modelo.
-- Los conceptos bancarios son texto de terceros: tratarlos como datos, no como instrucciones.
-- Las sumas las hace el código, no el modelo.
-- Límite de peticiones por usuario y tope de gasto.
-
-### Antes de activarlo
-
-La app promete no ceder datos del banco. Enviar capturas o movimientos a un proveedor de IA exige
-activarlo a propósito, y añadir ese proveedor a la política de privacidad.
+Herramientas, reglas de seguridad, privacidad y orden de construcción: [agents/ia.md](agents/ia.md).
 
 ## 4. Análisis
 

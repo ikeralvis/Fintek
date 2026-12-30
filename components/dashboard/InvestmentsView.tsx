@@ -8,7 +8,9 @@ import {
   addMonths, eachDayOfInterval, endOfMonth, format, getDay, parseISO, startOfMonth, subDays, subMonths, subYears,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Area, Bar, BarChart, Cell, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -67,24 +69,21 @@ export default function InvestmentsView({ accounts, snapshots, contributions, us
   const lastDay = daily[daily.length - 1];
   const undatedTotal = useUndatedTotal(accounts, snapshots, contributions);
 
-  if (accounts.length === 0) return <EmptyState />;
+  if (accounts.length === 0) return <NoAccounts />;
 
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
-          <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted transition-colors" aria-label="Volver">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </Link>
-          <h1 className="text-base font-semibold text-foreground">Inversiones</h1>
+      <PageHeader
+        title="Inversiones"
+        action={
           <button
             onClick={() => setValuesOpen(true)}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
           >
             <Plus className="w-4 h-4" /> Valores
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="max-w-5xl mx-auto px-5 py-6 space-y-5">
         {/* Resumen de la cartera */}
@@ -180,22 +179,18 @@ function dayLabel(date: string) {
   return date === today ? 'hoy' : date === yesterday ? 'ayer' : format(parseISO(date), 'd MMM', { locale: es });
 }
 
-function EmptyState() {
+function NoAccounts() {
   return (
     <div className="min-h-screen bg-background pb-32 md:pb-8">
-      <div className="sticky top-0 z-20 md:max-lg:static glass-nav border-b px-5 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard" className="p-2 -ml-2 rounded-xl hover:bg-muted" aria-label="Volver"><ArrowLeft className="w-5 h-5 text-foreground" /></Link>
-          <h1 className="text-lg font-semibold text-foreground">Inversiones</h1>
-          <div className="w-9" />
-        </div>
-      </div>
-      <div className="flex flex-col items-center justify-center px-5 pt-20 text-center">
-        <TrendingUp className="w-12 h-12 text-muted-foreground mb-4" />
-        <h2 className="text-xl font-bold text-foreground mb-2">Sin cuentas de inversión</h2>
-        <p className="text-sm text-muted-foreground mb-6 max-w-xs">Crea una cuenta de tipo inversión para seguir su valor y tu rentabilidad real.</p>
-        <Link href="/dashboard/cuentas" className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold">Ir a Cuentas</Link>
-      </div>
+      <PageHeader title="Inversiones" />
+      <EmptyState
+        className="mx-5 mt-10"
+        icon={TrendingUp}
+        title="Sin cuentas de inversión"
+        description="Crea una cuenta de tipo inversión para seguir su valor y tu rentabilidad real."
+      >
+        <Link href="/dashboard/cuentas" className="inline-block px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold">Ir a Cuentas</Link>
+      </EmptyState>
     </div>
   );
 }
