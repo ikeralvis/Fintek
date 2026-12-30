@@ -1,5 +1,5 @@
 import {
-  Home, List, PieChart, RefreshCw, Settings, Sparkles, Target, TrendingUp, Wallet,
+  Home, List, PieChart, Plane, RefreshCw, Settings, Sparkles, Target, TrendingUp, Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -28,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'subs', name: 'Pagos automáticos', href: '/dashboard/suscripciones', icon: RefreshCw, desktop: 'bar', mobile: 'more' },
   { key: 'stats', name: 'Estadísticas', href: '/dashboard/estadisticas', icon: PieChart, desktop: 'bar', mobile: 'more' },
   { key: 'invest', name: 'Inversiones', href: '/dashboard/inversiones', icon: TrendingUp, desktop: 'bar', mobile: 'more' },
+  { key: 'trips', name: 'Viajes', href: '/dashboard/viajes', icon: Plane, desktop: 'more', mobile: 'more' },
   { key: 'ai', name: 'Predicción IA', href: '/dashboard/analisis', icon: Sparkles, desktop: 'more', mobile: 'more' },
   { key: 'settings', name: 'Configuración', href: '/dashboard/configuracion', icon: Settings, desktop: 'more', mobile: 'more' },
 ];

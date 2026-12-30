@@ -26,6 +26,7 @@
 - Escrituras: hay dos caminos, Server Actions (`lib/actions/`) y Supabase desde el cliente protegido por RLS.
 - Ingresos y gastos se insertan, editan y borran directamente en `transactions` (por ejemplo, desde `TransactionForm`); el saldo lo ajusta el trigger `update_account_balance`. No actualices `current_balance` además por tu cuenta.
 - Excepción: en cuentas de inversión, `InvestmentsView` fija `current_balance` a partir del último valor apuntado.
+- Viajes (`trips` + `trip_transactions`): el vínculo vive aparte, el movimiento no se toca. El gasto de un viaje sale de `tripSpend` (`lib/trips.ts`), que usa `toAnalysisTransactions`.
 - Las transferencias usan las RPC `create_transfer`, `update_transfer` y `delete_transfer`: el trigger las ignora.
 - Si varias escrituras deben aplicarse todas o ninguna, ponlas en una función SQL (como `import_movements` o `confirm_pending_transaction`).
 

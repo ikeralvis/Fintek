@@ -8,6 +8,7 @@ Mira las props en el fichero antes de usarlo.
 |---|---|
 | Cuenta | `AccountPickerSheet`; `BankLogo` (`sm`/`md`/`lg`) para identificarla. Fichero `account-picker-sheet.tsx` |
 | Categoría | `CategoryPickerSheet`; `CategoryIcon` para su icono |
+| País | `CountryPickerSheet`; `TripFlag` para su bandera (SVG, no emoji). En `components/dashboard/trips/` |
 | Otra lista de opciones | `SelectSheet` (sustituye a `<select>`) |
 | Importe protagonista | `AmountHeroInput` |
 | Número o importe en un formulario | `NumericInput` |
@@ -27,6 +28,7 @@ Mira las props en el fichero antes de usarlo.
 - `Tabs`, `DropdownMenu`, `Button`, `Card`, `Badge`, `Skeleton`.
 - `chart.tsx`: envoltorio de Recharts.
 - `ServiceLogo`: logo de un pago recurrente. `TransactionSuccess`: confirmación tras guardar.
+- `Segmented` (control de pestañas pequeño), `Bars` (barras horizontales de una serie) y `Stat`, en `components/dashboard/trips/shared.tsx`.
 - `SwipeActionRow` (`components/dashboard/`): fila con deslizar para editar o borrar.
 
 ## Utilidades
