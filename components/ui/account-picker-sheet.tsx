@@ -12,23 +12,36 @@ export type PickerAccount = {
   banks?: { name?: string; color?: string; logo_url?: string | null } | null;
 };
 
-/** Logo del banco de la cuenta: imagen si la hay, si no sus iniciales sobre el color del banco. */
-export function BankLogo({ account, size = 'md' }: { account?: PickerAccount | null; size?: 'sm' | 'md' | 'lg' }) {
+/**
+ * Logo del banco de la cuenta: imagen si la hay, si no sus iniciales sobre el color del banco.
+ * Los logos suelen ser letras oscuras sobre transparente: van siempre sobre blanco.
+ * `wide` es la placa apaisada de las tarjetas, donde los logotipos se leen mejor.
+ */
+export function BankLogo({ account, size = 'md' }: { account?: PickerAccount | null; size?: 'sm' | 'md' | 'lg' | 'wide' }) {
   const bank = account?.banks;
+  // Se guarda qué imagen falló, para volver a intentarlo si cambia la cuenta.
+  const [broken, setBroken] = React.useState<string | null>(null);
+  const logo = bank?.logo_url && bank.logo_url !== broken ? bank.logo_url : null;
   const box = {
     sm: 'w-6 h-6 rounded-md text-[8px]',
     md: 'w-9 h-9 rounded-xl text-[10px]',
     lg: 'w-12 h-12 rounded-2xl text-xs',
+    wide: 'w-24 h-9 rounded-lg text-xs',
   }[size];
   return (
     <span
-      className={cn(box, 'flex items-center justify-center font-bold text-white shrink-0 overflow-hidden')}
-      style={{ backgroundColor: bank?.logo_url ? 'transparent' : (bank?.color || 'var(--muted-foreground)') }}
+      className={cn(
+        box,
+        'flex items-center justify-center font-bold text-white shrink-0 overflow-hidden',
+        logo && 'bg-white ring-1 ring-inset ring-black/10',
+        logo && (size === 'wide' ? 'px-2 py-1' : 'p-0.5'),
+      )}
+      style={logo ? undefined : { backgroundColor: bank?.color || 'var(--muted-foreground)' }}
       aria-hidden
     >
-      {bank?.logo_url ? (
+      {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={bank.logo_url} alt="" className="w-full h-full object-contain" />
+        <img src={logo} alt="" onError={() => setBroken(logo)} className="w-full h-full object-contain" />
       ) : bank?.name ? (
         bank.name.substring(0, 2).toUpperCase()
       ) : (

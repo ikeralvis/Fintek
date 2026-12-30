@@ -400,8 +400,8 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-sm overflow-hidden shrink-0"
-                    style={{ backgroundColor: bank.logo_url ? 'transparent' : (bank.color || '#000000') }}
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-sm overflow-hidden shrink-0 ${bank.logo_url ? 'bg-white p-1' : ''}`}
+                    style={{ backgroundColor: bank.logo_url ? undefined : (bank.color || '#000000') }}
                   >
                     {bank.logo_url ? (
                       <img src={bank.logo_url} alt={bank.name} className="w-full h-full object-contain" />

@@ -6,7 +6,7 @@ Mira las props en el fichero antes de usarlo.
 
 | Necesitas | Usa (`components/ui/`) |
 |---|---|
-| Cuenta | `AccountPickerSheet`; `BankLogo` (`sm`/`md`/`lg`) para identificarla. Fichero `account-picker-sheet.tsx` |
+| Cuenta | `AccountPickerSheet`; `BankLogo` (`sm`/`md`/`lg`/`wide`) para identificarla. Fichero `account-picker-sheet.tsx` |
 | Categoría | `CategoryPickerSheet`; `CategoryIcon` para su icono |
 | País | `CountryPickerSheet`; `TripFlag` para su bandera (SVG, no emoji). En `components/dashboard/trips/` |
 | Otra lista de opciones | `SelectSheet` (sustituye a `<select>`) |
