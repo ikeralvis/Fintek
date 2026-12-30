@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import CategoryIcon from '@/components/ui/CategoryIcon';
 import { cn, formatCurrency } from '@/lib/utils';
 
 export function Segmented<T extends string>({ options, value, onChange, label }: {
@@ -39,7 +40,23 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-export type Bar = { key: string; label: string; value: number; icon?: React.ReactNode; hint?: string };
+export type Category = { id: string; name: string; icon?: string; color?: string };
+
+/** Icono de la categoría con el color que le puso el usuario, como en el resto de la app. */
+export function CategoryBadge({ category, className }: { category?: Category; className?: string }) {
+  const color = category?.color;
+  return (
+    <span
+      className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted', className)}
+      style={color ? { backgroundColor: `${color}1F` } : undefined}
+      aria-hidden
+    >
+      <CategoryIcon name={category?.icon} className="h-4 w-4" style={{ color: color || 'var(--muted-foreground)' }} />
+    </span>
+  );
+}
+
+export type Bar = { key: string; label: string; value: number; icon?: React.ReactNode; hint?: string; color?: string };
 
 /** Barras horizontales: una sola serie, así que un solo color y sin leyenda. */
 export function Bars({ bars }: { bars: Bar[] }) {
@@ -59,7 +76,7 @@ export function Bars({ bars }: { bars: Bar[] }) {
           <div className="h-2 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full origin-left rounded-full bg-[var(--trip)] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-x-0 motion-reduce:transition-none"
-              style={{ width: `${(Math.max(0, b.value) / max) * 100}%` }}
+              style={{ width: `${(Math.max(0, b.value) / max) * 100}%`, backgroundColor: b.color }}
             />
           </div>
         </li>

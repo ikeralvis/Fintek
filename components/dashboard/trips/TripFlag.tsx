@@ -11,17 +11,20 @@ export default function TripFlag({ code, size = 'md', className }: {
   size?: keyof typeof SIZES;
   className?: string;
 }) {
-  const box = cn('relative shrink-0 overflow-hidden ring-1 ring-inset ring-border', SIZES[size], className);
+  const box = cn('relative block shrink-0 overflow-hidden', SIZES[size], className);
   if (!code) {
     return (
-      <span className={cn(box, 'flex items-center justify-center bg-muted')} aria-hidden="true">
+      <span className={cn(box, 'flex items-center justify-center bg-muted ring-1 ring-inset ring-border')} aria-hidden="true">
         <MapPin className="h-1/2 w-1/2 text-muted-foreground" />
       </span>
     );
   }
   return (
     <span className={box} role="img" aria-label={countryName(code)}>
-      <span className={`fi fi-${code.toLowerCase()} absolute inset-0 !h-full !w-full !bg-cover`} />
+      {/* flag-icons trae `position: relative` fuera de capas y ganaba a `absolute`: la bandera quedaba caída. */}
+      <span className={`fi fi-${code.toLowerCase()} !absolute !inset-0 !block !h-full !w-full !bg-cover`} />
+      {/* Borde por encima de la imagen: sin él, lo blanco de una bandera se funde con la tarjeta. */}
+      <span className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/15 dark:ring-white/20" />
     </span>
   );
 }

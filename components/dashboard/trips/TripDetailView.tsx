@@ -7,7 +7,6 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ArrowLeft, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import CategoryIcon from '@/components/ui/CategoryIcon';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDashboard } from '@/lib/DashboardContext';
@@ -22,9 +21,7 @@ import { cn, formatCurrency } from '@/lib/utils';
 import TripFlag from './TripFlag';
 import TripFormDialog from './TripFormDialog';
 import TripTransactionPicker from './TripTransactionPicker';
-import { Bars, LoadError, Stat, enter } from './shared';
-
-type Category = { id: string; name: string; icon?: string };
+import { Bars, CategoryBadge, LoadError, Stat, enter, type Category } from './shared';
 
 const card = 'rounded-3xl border border-border bg-card p-5';
 const iconButton = 'flex h-10 w-10 items-center justify-center rounded-xl text-foreground hover:bg-muted';
@@ -158,7 +155,8 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
                     label: cat?.name ?? 'Sin categoría',
                     hint: spend.expenses ? `${Math.round((c.amount / spend.expenses) * 100)} %` : undefined,
                     value: c.amount,
-                    icon: <CategoryIcon name={cat?.icon} className="h-4 w-4 text-muted-foreground" />,
+                    color: cat?.color,
+                    icon: <CategoryBadge category={cat} className="h-6 w-6 rounded-md" />,
                   };
                 })}
               />
@@ -241,7 +239,7 @@ function DiarySection({ title, groups, catById, counted, onUnlink }: {
                   const counts = counted.get(t.id) ?? 0;
                   return (
                     <li key={t.id} className="flex items-center gap-3 py-2 pl-4 pr-1.5">
-                      <CategoryIcon name={cat?.icon} className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <CategoryBadge category={cat} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-foreground">{t.description || cat?.name || 'Movimiento'}</span>
                         <span className="block truncate text-xs text-muted-foreground">

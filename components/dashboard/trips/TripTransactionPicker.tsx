@@ -6,13 +6,11 @@ import { es } from 'date-fns/locale';
 import { Check, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import CategoryIcon from '@/components/ui/CategoryIcon';
 import { fold } from '@/lib/countries';
 import { tripDateRange, tripSpend, type Trip, type TripLinks, type TripTx } from '@/lib/trips';
 import { cn, formatCurrency } from '@/lib/utils';
-import { Segmented, plural } from './shared';
+import { CategoryBadge, Segmented, plural, type Category } from './shared';
 
-type Category = { id: string; name: string; icon?: string };
 type Scope = 'dates' | 'near' | 'all';
 
 type Props = {
@@ -134,7 +132,7 @@ export default function TripTransactionPicker({ trip, trips, links, transactions
                   <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors', checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40')}>
                     {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                   </span>
-                  <CategoryIcon name={cat?.icon} className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <CategoryBadge category={cat} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-foreground">{t.description || cat?.name || 'Movimiento'}</span>
                     <span className="block truncate text-xs text-muted-foreground">

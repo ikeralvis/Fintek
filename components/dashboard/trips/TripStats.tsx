@@ -1,14 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import CategoryIcon from '@/components/ui/CategoryIcon';
 import { countryName } from '@/lib/countries';
 import { groupTrips, tripDateRange, type TripSummary } from '@/lib/trips';
 import { formatCurrency } from '@/lib/utils';
 import TripFlag from './TripFlag';
-import { Bars, Stat, plural } from './shared';
-
-type Category = { id: string; name: string; icon?: string };
+import { Bars, CategoryBadge, Stat, plural, type Category } from './shared';
 
 const card = 'rounded-3xl border border-border bg-card p-5';
 
@@ -28,7 +25,7 @@ export default function TripStats({ trips, categories, today }: { trips: TripSum
     .sort((a, b) => b[1] - a[1])
     .map(([id, value]) => {
       const c = categories.find(x => x.id === id);
-      return { key: id ?? 'none', label: c?.name ?? 'Sin categoría', value, icon: <CategoryIcon name={c?.icon} className="h-4 w-4 text-muted-foreground" /> };
+      return { key: id ?? 'none', label: c?.name ?? 'Sin categoría', value, color: c?.color, icon: <CategoryBadge category={c} className="h-6 w-6 rounded-md" /> };
     });
 
   const priciest = [...trips].sort((a, b) => b.spend.total - a.spend.total).slice(0, 5).filter(t => t.spend.total > 0);
