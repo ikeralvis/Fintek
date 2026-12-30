@@ -17,14 +17,15 @@ import BudgetRingsWidget from './home/BudgetRingsWidget';
 import GoalsWidget from './home/GoalsWidget';
 import WeekStripWidget from './home/WeekStripWidget';
 import MonthRecapCard from './home/MonthRecapCard';
-import { computeMonthRecap } from '@/lib/homeWidgets';
+import SpendPaceCard from './home/SpendPaceCard';
+import { computeMonthRecap, spendPace } from '@/lib/homeWidgets';
 import { computeBudgetMonth } from '@/lib/budgetPlan';
 import { useHomeData } from '@/lib/useHomeData';
 import { computeInsights, computeMonthOverview, savingsCategoryIds, type HomeTx } from '@/lib/homeInsights';
 
 type WidgetId =
   | 'monthRecap' | 'monthOverview' | 'insights' | 'netWorth' | 'recentTransactions'
-  | 'budgets' | 'goals' | 'accounts' | 'upcomingSubscriptions';
+  | 'budgets' | 'goals' | 'accounts' | 'upcomingSubscriptions' | 'spendPace';
 type Column = 'main' | 'side';
 
 type WidgetDef = {
@@ -36,6 +37,7 @@ type WidgetDef = {
 const WIDGET_DEFS: (WidgetDef & { defaultVisible?: boolean })[] = [
   { id: 'monthRecap', label: 'Resumen del mes anterior (días 1-5)', column: 'main' },
   { id: 'monthOverview', label: 'Disponible este mes', column: 'main' },
+  { id: 'spendPace', label: 'Ritmo de gasto', column: 'main' },
   { id: 'insights', label: 'Para ti hoy', column: 'main' },
   { id: 'recentTransactions', label: 'Transacciones recientes', column: 'main' },
   // El saldo total ya aparece en "Disponible este mes"; la tarjeta antigua queda como opcional.
@@ -166,6 +168,11 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
     [homeData, homeTx]
   );
 
+  const pace = useMemo(
+    () => homeData && spendPace(homeTx, homeData.prevMonthTransactions, new Date()),
+    [homeData, homeTx]
+  );
+
   const renderWidget = (id: WidgetId) => {
     switch (id) {
       case 'monthRecap':
@@ -174,6 +181,8 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
         return <GoalsWidget goals={homeData?.goals ?? null} />;
       case 'monthOverview':
         return <MonthOverviewCard overview={overview} plan={plan} totalBalance={totalBalance} />;
+      case 'spendPace':
+        return <SpendPaceCard pace={pace} categories={categories} />;
       case 'insights':
         return <InsightsCard insights={insights} />;
       case 'budgets':
@@ -214,12 +223,13 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
 
       <div className="px-5 md:max-w-6xl md:mx-auto">
         <PendingBanner className="mb-5" />
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          <div className="md:col-span-8 space-y-5">
+        {/* iPad: dos columnas iguales; en ancho, principal y lateral. */}
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-12">
+          <div className="min-w-0 space-y-5 lg:col-span-8">
             {mainWidgets.map(w => <div key={w.id} className="empty:hidden">{renderWidget(w.id)}</div>)}
           </div>
 
-          <div className="md:col-span-4 space-y-5">
+          <div className="min-w-0 space-y-5 lg:col-span-4">
             {sideWidgets.map(w => <div key={w.id} className="empty:hidden">{renderWidget(w.id)}</div>)}
           </div>
         </div>

@@ -247,7 +247,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
         const { error } = await supabase.from('subscriptions').update(payload).eq('id', editingSub.id);
         if (error) throw error;
         setSubscriptions(prev => prev.map(s => s.id === editingSub.id ? { ...s, ...payload, category_id: payload.category_id ?? undefined } : s));
-        toast.success('Pago automático actualizado');
+        toast.success('Pago fijo actualizado');
       } else {
         const { data, error } = await supabase.from('subscriptions').insert({
           user_id: userId,
@@ -256,7 +256,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
         }).select().single();
         if (error) throw error;
         setSubscriptions(prev => [...prev, data]);
-        toast.success('Pago automático creado');
+        toast.success('Pago fijo creado');
       }
 
       closeForm();
@@ -264,7 +264,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
       router.refresh();
     } catch (err) {
       console.error(err);
-      toast.error(editingSub ? 'Error al actualizar el pago automático' : 'Error al crear el pago automático');
+      toast.error(editingSub ? 'Error al actualizar el pago fijo' : 'Error al crear el pago fijo');
     } finally {
       setSaving(false);
     }
@@ -286,13 +286,13 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
       const { error } = await supabase.from('subscriptions').delete().eq('id', sub.id);
       if (error) throw error;
       setSubscriptions(prev => prev.filter(s => s.id !== sub.id));
-      toast.success('Pago automático eliminado');
+      toast.success('Pago fijo eliminado');
       if (editingSub?.id === sub.id) closeForm();
       invalidateHomeData();
       router.refresh();
     } catch (err) {
       console.error(err);
-      toast.error('Error al eliminar el pago automático');
+      toast.error('Error al eliminar el pago fijo');
     } finally {
       setDeletingId(null);
     }
@@ -313,7 +313,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
           <button
             onClick={() => openCreateForm()}
             className="p-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors"
-            aria-label="Añadir pago automático"
+            aria-label="Añadir pago fijo"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -501,7 +501,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
       <Modal
         open={showForm}
         onClose={closeForm}
-        title={editingSub ? 'Editar pago automático' : 'Nuevo pago automático'}
+        title={editingSub ? 'Editar pago fijo' : 'Nuevo pago fijo'}
         className="overflow-x-hidden sm:max-w-md"
         // Radix enfoca el primer botón y le pinta el anillo: en escritorio va al nombre,
         // en táctil a ninguno para no abrir el teclado.
@@ -515,7 +515,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
               disabled={saving || !formName.trim() || !formAmount || !formAccountId || (formType === 'transfer' && !formToAccountId)}
               className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:bg-muted disabled:text-muted-foreground transition-colors"
             >
-              {saving ? 'Guardando…' : editingSub ? 'Guardar cambios' : 'Crear pago automático'}
+              {saving ? 'Guardando…' : editingSub ? 'Guardar cambios' : 'Crear pago fijo'}
             </button>
         }
       >

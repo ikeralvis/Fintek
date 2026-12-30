@@ -34,7 +34,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'tx', name: 'Movimientos', href: '/dashboard/transacciones', icon: List, group: 'daily', tablet: true, mobile: true },
   { key: 'accounts', name: 'Cuentas', href: '/dashboard/cuentas', icon: Wallet, group: 'daily', tablet: true, mobile: true },
   { key: 'budgets', name: 'Presupuestos', href: '/dashboard/presupuestos', icon: Target, group: 'plan', tablet: false, mobile: false },
-  { key: 'subs', name: 'Pagos automáticos', href: '/dashboard/suscripciones', icon: RefreshCw, group: 'plan', tablet: true, mobile: false },
+  { key: 'subs', name: 'Pagos fijos', href: '/dashboard/suscripciones', icon: RefreshCw, group: 'plan', tablet: true, mobile: false },
   { key: 'trips', name: 'Viajes', href: '/dashboard/viajes', icon: Plane, group: 'plan', tablet: false, mobile: false },
   { key: 'stats', name: 'Estadísticas', href: '/dashboard/estadisticas', icon: PieChart, group: 'analyze', tablet: true, mobile: false },
   { key: 'invest', name: 'Inversiones', href: '/dashboard/inversiones', icon: TrendingUp, group: 'analyze', tablet: false, mobile: false },

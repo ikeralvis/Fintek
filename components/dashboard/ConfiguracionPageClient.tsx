@@ -31,6 +31,9 @@ const SECTIONS: { id: Tab; label: string; hint: string; icon: typeof User }[] = 
   { id: 'shortcuts', label: 'Atajos de Apple Pay', hint: 'Tus tarjetas y sus tokens', icon: Smartphone },
 ];
 
+// Al pasar de oculto a visible la animación vuelve a empezar.
+const ENTER = 'animate-in fade-in slide-in-from-right-4 duration-200 motion-reduce:animate-none';
+
 const THEME_OPTIONS = [
   { value: 'light', label: 'Claro', icon: Sun },
   { value: 'dark', label: 'Oscuro', icon: Moon },
@@ -55,11 +58,12 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
   const [visited, setVisited] = useState<Tab[]>([activeTab]);
   if (!visited.includes(activeTab)) setVisited([...visited, activeTab]);
   const router = useRouter();
-  // Todos los datos ya están aquí: se cambia la URL al momento y el servidor se refresca por detrás.
+  // Todos los datos ya están aquí: se cambia la URL al momento y el servidor se refresca después.
+  // Pedirlo en el mismo instante deja la pantalla parada hasta que responde.
   const goTo = (id?: Tab) => {
     window.history.pushState(null, '', id ? `/dashboard/configuracion?seccion=${id}` : '/dashboard/configuracion');
     window.scrollTo(0, 0);
-    router.refresh();
+    setTimeout(() => router.refresh(), 600);
   };
   const { theme, setTheme } = useTheme();
   // El tema solo se conoce en el cliente.
@@ -172,7 +176,7 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
 
         <div className={cn('min-w-0 space-y-5 md:block', !section && 'hidden')}>
       {visited.includes('account') && (
-        <div hidden={activeTab !== 'account'}>
+        <div hidden={activeTab !== 'account'} className={ENTER}>
         <div className="space-y-5">
           {/* Avatar + datos de perfil */}
           <div className="bg-primary text-primary-foreground rounded-2xl p-5 flex items-center gap-4">
@@ -335,13 +339,13 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
       )}
 
       {visited.includes('shortcuts') && (
-        <div hidden={activeTab !== 'shortcuts'}>
+        <div hidden={activeTab !== 'shortcuts'} className={ENTER}>
         <ShortcutsSettings />
         </div>
       )}
 
       {visited.includes('banks') && (
-        <div hidden={activeTab !== 'banks'}>
+        <div hidden={activeTab !== 'banks'} className={ENTER}>
         <section className="bg-card rounded-2xl border border-border/60 overflow-hidden">
           <div className="flex items-center gap-3 p-5 border-b border-border/60">
             <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center">
@@ -360,7 +364,7 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
       )}
 
       {visited.includes('categories') && (
-        <div hidden={activeTab !== 'categories'}>
+        <div hidden={activeTab !== 'categories'} className={ENTER}>
         <section className="bg-card rounded-2xl border border-border/60 overflow-hidden">
           <div className="flex items-center gap-3 p-5 border-b border-border/60">
             <div className="w-9 h-9 bg-amber-500/10 rounded-xl flex items-center justify-center">
@@ -379,13 +383,13 @@ export default function ConfiguracionPageClient({ user, userId, banks, categorie
       )}
 
       {visited.includes('preferences') && (
-        <div hidden={activeTab !== 'preferences'}>
+        <div hidden={activeTab !== 'preferences'} className={ENTER}>
         <PreferencesSettings categories={categories} />
         </div>
       )}
 
       {visited.includes('notifications') && (
-        <div hidden={activeTab !== 'notifications'}>
+        <div hidden={activeTab !== 'notifications'} className={ENTER}>
         <NotificationSettingsManager initialSettings={notificationSettings} />
         </div>
       )}

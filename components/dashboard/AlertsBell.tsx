@@ -103,7 +103,7 @@ export default function AlertsBell() {
             });
         }
 
-        // --- Suscripciones que cobran en los próximos 3 días ---
+        // --- Pagos fijos que cobran en los próximos 3 días ---
         if (subscriptions) {
             subscriptions.forEach(sub => {
                 const daysUntil = differenceInDays(parseISO(sub.next_payment_date), now);

@@ -2,7 +2,7 @@
  * Cálculos de los widgets secundarios de Inicio: cobros de los próximos 7 días y resumen del
  * mes anterior. Funciones puras.
  */
-import { addDays, addMonths, addWeeks, addYears, format, parseISO, startOfDay, subMonths } from 'date-fns';
+import { addDays, addMonths, addWeeks, addYears, format, getDaysInMonth, parseISO, startOfDay, subMonths } from 'date-fns';
 import type { HomeSubscription, HomeTx } from '@/lib/homeInsights';
 
 // ---------------------------------------------------------------------------------------------
@@ -87,5 +87,51 @@ export function computeMonthRecap(allTransactions: HomeTx[], now = new Date()): 
     topCategoryAmount: top?.[1] ?? 0,
     txCount: month.length,
     spentDiffPct: before >= 100 ? ((spent - before) / before) * 100 : null,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ritmo de gasto
+// ---------------------------------------------------------------------------------------------
+
+export type SpendPace = {
+  /** Gasto acumulado por día, del 1 a hoy. */
+  current: number[];
+  /** Lo mismo del mes anterior, entero. */
+  previous: number[];
+  total: number;
+  /** Lo que llevaba el mes anterior a este mismo día. */
+  previousSameDay: number;
+  categories: { categoryId: string | null; amount: number }[];
+};
+
+export function spendPace(current: HomeTx[], previous: HomeTx[], now = new Date()): SpendPace {
+  const series = (txs: HomeTx[], month: Date, days: number) => {
+    const key = format(month, 'yyyy-MM');
+    const byDay = new Array<number>(days).fill(0);
+    for (const t of txs) {
+      if (t.type !== 'expense' || !t.transaction_date.startsWith(key)) continue;
+      const day = Number(t.transaction_date.slice(8, 10));
+      if (day <= days) byDay[day - 1] += Number(t.amount);
+    }
+    let sum = 0;
+    return byDay.map(v => Math.round((sum += v) * 100) / 100);
+  };
+  const prevMonth = subMonths(now, 1);
+  const thisSeries = series(current, now, now.getDate());
+  const prevSeries = series(previous, prevMonth, getDaysInMonth(prevMonth));
+  const byCategory = new Map<string | null, number>();
+  const key = format(now, 'yyyy-MM');
+  for (const t of current) {
+    if (t.type !== 'expense' || !t.transaction_date.startsWith(key)) continue;
+    const id = t.category_id ?? null;
+    byCategory.set(id, (byCategory.get(id) ?? 0) + Number(t.amount));
+  }
+  return {
+    current: thisSeries,
+    previous: prevSeries,
+    total: thisSeries[thisSeries.length - 1],
+    previousSameDay: prevSeries[Math.min(now.getDate(), prevSeries.length) - 1],
+    categories: [...byCategory].map(([categoryId, amount]) => ({ categoryId, amount })).sort((a, b) => b.amount - a.amount),
   };
 }

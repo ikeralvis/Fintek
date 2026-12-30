@@ -51,7 +51,7 @@ const DialogContent = React.forwardRef<
         // Mobile: bottom sheet nativo (iOS) que entra deslizando desde abajo.
         // Desktop (sm+): diálogo centrado clásico con zoom + fade sutil.
         // bottom = altura del teclado (--kb, ver useKeyboardInset): el sheet nunca queda tapado.
-        'fixed inset-x-0 bottom-[var(--kb,0px)] z-50 grid w-full gap-4 rounded-t-3xl border border-border bg-card p-6 text-card-foreground shadow-strong duration-300 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+        'focus:outline-none fixed inset-x-0 bottom-[var(--kb,0px)] z-50 grid w-full gap-4 rounded-t-3xl border border-border bg-card p-6 text-card-foreground shadow-strong duration-300 ease-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0',
         // dvh (no vh) para que la altura máxima se reduzca cuando el teclado nativo aparece
         // (junto con interactiveWidget: 'resizes-content' en el viewport), así el sheet nunca

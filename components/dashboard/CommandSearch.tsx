@@ -27,7 +27,7 @@ const PAGES = [
   { id: 'cuentas', title: 'Mis Cuentas', href: '/dashboard/cuentas' },
   { id: 'inversiones', title: 'Inversiones', href: '/dashboard/inversiones' },
   { id: 'presupuestos', title: 'Presupuestos', href: '/dashboard/presupuestos' },
-  { id: 'suscripciones', title: 'Suscripciones', href: '/dashboard/suscripciones' },
+  { id: 'suscripciones', title: 'Pagos fijos', href: '/dashboard/suscripciones' },
   { id: 'analisis', title: 'Predicción IA', href: '/dashboard/analisis' },
   { id: 'configuracion', title: 'Configuración', href: '/dashboard/configuracion' },
   { id: 'nueva', title: 'Nueva Transacción', href: '/dashboard/transacciones/nueva' },

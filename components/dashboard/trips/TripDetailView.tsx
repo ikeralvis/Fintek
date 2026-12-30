@@ -1,11 +1,12 @@
 'use client';
 
+import { ShareImageModal } from '@/components/ui/share-image';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ArrowLeft, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Share2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { confirmAction } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -41,6 +42,7 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
     [state, transactions, tripId],
   );
   const spend = useMemo(() => tripSpend(linked), [linked]);
+  const [sharing, setSharing] = useState(false);
   const ready = state.status === 'ready' && !loadingHistory;
 
   const closePicker = () => {
@@ -113,10 +115,38 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
       <div className="mb-3 flex items-center justify-between">
         {back}
         <div className="flex gap-1">
+          <button type="button" onClick={() => setSharing(true)} className={iconButton} aria-label="Compartir como imagen"><Share2 className="h-4 w-4" /></button>
           <button type="button" onClick={() => setDialog('edit')} className={iconButton} aria-label="Editar viaje"><Pencil className="h-4 w-4" /></button>
           <button type="button" onClick={remove} className={iconButton} aria-label="Borrar viaje"><Trash2 className="h-4 w-4" /></button>
         </div>
       </div>
+
+      <ShareImageModal
+        filename={`Fintek_viaje_${trip.start_date}`}
+        onClose={() => setSharing(false)}
+        data={sharing ? {
+          kicker: 'Mi viaje',
+          title: trip.name,
+          heroLabel: tripDateRange(trip),
+          hero: formatCurrency(spend.total),
+          stats: [
+            { label: days === 1 ? 'Día' : 'Días', value: String(days) },
+            { label: 'Por día', value: formatCurrency(spend.total / days) },
+            { label: 'Movimientos', value: String(linked.length) },
+          ],
+          barsTitle: 'En qué se ha ido',
+          bars: spend.byCategory.slice(0, 5).map(c => {
+            const category = c.categoryId ? catById.get(c.categoryId) : undefined;
+            const color = category?.color ?? '';
+            return {
+              label: category?.name ?? 'Sin categoría',
+              value: formatCurrency(c.amount),
+              share: spend.expenses > 0 ? c.amount / spend.expenses : 0,
+              color: /^#[0-9a-f]{6}$/i.test(color) ? color : '#71717a',
+            };
+          }),
+        } : null}
+      />
 
       <div className="space-y-4 md:grid md:grid-cols-5 md:items-start md:gap-5 md:space-y-0">
         <div className="space-y-4 md:col-span-2">

@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { addMonths, addYears, format, getYear, isAfter, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
 import { PageHeader } from '@/components/ui/page-header';
-import { ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, FileText, Loader2, Wallet } from 'lucide-react';
+import { ShareImageModal } from '@/components/ui/share-image';
+import { ChevronDown, ChevronLeft, ChevronRight, Coffee, Download, FileSpreadsheet, Image as ImageIcon, FileText, Loader2, Wallet } from 'lucide-react';
 import { Bar, BarChart, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
@@ -49,6 +50,8 @@ export default function StatisticsView({ transactions, accounts, categories, use
     () => raw.filter(t => !isReimbursement(t) && t.transaction_date.startsWith(String(year))),
     [raw, year],
   );
+
+  const [sharing, setSharing] = useState(false);
 
   const next = periodType === 'month' ? addMonths(date, 1) : addYears(date, 1);
   const canGoNext = !isAfter(periodType === 'month' ? startOfMonth(next) : startOfYear(next), new Date());
@@ -95,6 +98,9 @@ export default function StatisticsView({ transactions, accounts, categories, use
               <span className="hidden sm:inline">Exportar</span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
+              <DropdownMenuItem onSelect={() => setSharing(true)} className="flex items-center gap-2 cursor-pointer">
+                <ImageIcon className="w-4 h-4 text-muted-foreground" /> Imagen para compartir
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={exportPdf} className="flex items-center gap-2 cursor-pointer">
                 <FileText className="w-4 h-4 text-muted-foreground" /> Informe PDF
               </DropdownMenuItem>
@@ -104,6 +110,29 @@ export default function StatisticsView({ transactions, accounts, categories, use
             </DropdownMenuContent>
           </DropdownMenu>
         }
+      />
+
+      <ShareImageModal
+        filename={`Fintek_${stats.start.slice(0, periodType === 'month' ? 7 : 4)}`}
+        onClose={() => setSharing(false)}
+        data={sharing ? {
+          kicker: periodType === 'month' ? 'Mi mes' : 'Mi año',
+          title: stats.label.charAt(0).toUpperCase() + stats.label.slice(1),
+          heroLabel: 'He gastado',
+          hero: fmt(stats.expense),
+          stats: [
+            { label: 'Ingresos', value: fmt(stats.income) },
+            { label: 'Balance', value: fmt(stats.balance) },
+            { label: 'Ahorro', value: stats.income > 0 ? `${Math.round(stats.savingsRate)} %` : '—' },
+          ],
+          barsTitle: 'En qué se ha ido',
+          bars: stats.expenseCategories.slice(0, 5).map(c => ({
+            label: c.name,
+            value: fmt(c.amount),
+            share: stats.expense > 0 ? c.amount / stats.expense : 0,
+            color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#71717a',
+          })),
+        } : null}
       />
 
       <div className="max-w-5xl mx-auto px-5 py-6 space-y-5">

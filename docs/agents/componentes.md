@@ -36,6 +36,7 @@ Un selector nuevo en hoja usa `PickerSheet` (`picker-sheet.tsx`) como marco.
 - `Dialog` (`dialog.tsx`): la base, para lo que `Modal` no cubra.
 - `Tabs`, `DropdownMenu`, `Button`, `Card`, `Badge`, `Skeleton`.
 - `chart.tsx`: envoltorio de Recharts.
+- `ShareImageModal` (`share-image.tsx`): infografía para compartir a partir de `lib/infographic.ts`.
 - `ServiceLogo`: logo de un pago recurrente (tamaños `xs` a `lg`). `TransactionSuccess`: confirmación tras guardar.
 - `Bars` (barras horizontales de una serie) y `Stat`, en `components/dashboard/trips/shared.tsx`.
 - `SwipeActionRow` (`components/dashboard/`): fila con deslizar para editar o borrar.
