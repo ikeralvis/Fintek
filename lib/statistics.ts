@@ -36,9 +36,26 @@ export type CategoryRow = {
   topMerchants: { name: string; amount: number; count: number }[];
 };
 
+/** Categoría de gasto que ha subido o bajado, y el concepto que más lo explica. */
+export type Change = {
+  id: string;
+  name: string;
+  icon?: string;
+  color: string;
+  amount: number;
+  prevAmount: number;
+  delta: number;
+  driver: { name: string; delta: number } | null;
+};
+
 export type PeriodStats = {
   label: string;
+  /** Con qué se compara: el periodo anterior entero, o hasta el mismo día si este no ha acabado. */
   prevLabel: string;
+  /** Nombre del periodo anterior entero, para las series que lo dibujan completo. */
+  prevName: string;
+  partial: boolean;
+  changes: Change[];
   start: string;
   end: string;
   income: number;
@@ -68,6 +85,10 @@ const MICRO_THRESHOLD = 10;
 
 const merchantKey = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Por debajo de esto un cambio es ruido. */
+const MIN_CHANGE = 10;
+const MAX_CHANGES = 4;
 
 const pctChange = (now: number, prev: number) => (prev > 0 ? (now - prev) / prev : null);
 
@@ -125,17 +146,59 @@ function categoryRows(txs: StatTx[], prevTxs: StatTx[], categories: StatCategory
   }).sort((a, b) => b.amount - a.amount);
 }
 
-export function computePeriodStats(transactions: StatTx[], categories: StatCategory[], type: PeriodType, date: Date): PeriodStats {
+function changesBetween(txs: StatTx[], prevTxs: StatTx[], categories: StatCategory[]): Change[] {
+  const byCat = new Map<string, { amount: number; prevAmount: number; concepts: Map<string, { name: string; delta: number }> }>();
+  const add = (t: StatTx, isPrev: boolean) => {
+    const id = t.category_id || UNCATEGORIZED;
+    const row = byCat.get(id) ?? { amount: 0, prevAmount: 0, concepts: new Map() };
+    const value = Number(t.amount);
+    if (isPrev) row.prevAmount += value; else row.amount += value;
+    const name = t.description?.trim();
+    const key = name ? merchantKey(name) : '';
+    if (name && key) {
+      const c = row.concepts.get(key) ?? { name, delta: 0 };
+      c.delta += isPrev ? -value : value;
+      row.concepts.set(key, c);
+    }
+    byCat.set(id, row);
+  };
+  txs.forEach(t => add(t, false));
+  prevTxs.forEach(t => add(t, true));
+
+  return [...byCat.entries()]
+    .map(([id, r]) => {
+      const cat = categories.find(c => c.id === id);
+      const delta = r.amount - r.prevAmount;
+      // El concepto que más empuja en el mismo sentido que la categoría.
+      const driver = [...r.concepts.values()]
+        .filter(c => c.delta * delta > 0)
+        .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0] ?? null;
+      return { id, name: cat?.name ?? 'Sin categoría', icon: cat?.icon, color: cat?.color || '#a1a1aa', amount: r.amount, prevAmount: r.prevAmount, delta, driver };
+    })
+    .filter(c => Math.abs(c.delta) >= MIN_CHANGE)
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+    .slice(0, MAX_CHANGES);
+}
+
+export function computePeriodStats(transactions: StatTx[], categories: StatCategory[], type: PeriodType, date: Date, today = new Date()): PeriodStats {
   const { start, end, prevStart, prevEnd } = periodRange(type, date);
   const s = ymd(start), e = ymd(end), ps = ymd(prevStart), pe = ymd(prevEnd);
   const inRange = (t: StatTx, a: string, b: string) => t.transaction_date >= a && t.transaction_date.slice(0, 10) <= b;
   const cur = transactions.filter(t => inRange(t, s, e));
-  const prev = transactions.filter(t => inRange(t, ps, pe));
+  // Un periodo a medias se compara hasta el mismo día del anterior, no con el anterior entero.
+  const now = ymd(today);
+  const partial = now >= s && now < e;
+  const cut = !partial ? pe : type === 'month' ? `${ps.slice(0, 8)}${now.slice(8)}` : `${ps.slice(0, 4)}${now.slice(4)}`;
+  const prevFull = transactions.filter(t => inRange(t, ps, pe));
+  const prev = prevFull.filter(t => t.transaction_date.slice(0, 10) <= cut);
+  const prevName = type === 'month' ? format(prevStart, 'MMMM', { locale: es }) : format(prevStart, 'yyyy');
 
   const curExp = cur.filter(t => t.type === 'expense');
   const curInc = cur.filter(t => t.type === 'income');
   const prevExp = prev.filter(t => t.type === 'expense');
   const prevInc = prev.filter(t => t.type === 'income');
+  // La serie dibuja el periodo anterior completo.
+  const prevSeriesExp = prevFull.filter(t => t.type === 'expense');
   const sum = (l: StatTx[]) => l.reduce((a, t) => a + Number(t.amount), 0);
   const income = sum(curInc), expense = sum(curExp);
   const prevIncome = sum(prevInc), prevExpense = sum(prevExp);
@@ -146,7 +209,7 @@ export function computePeriodStats(transactions: StatTx[], categories: StatCateg
     const days = eachDayOfInterval({ start, end });
     const prevDays = getDaysInMonth(prevStart);
     const prevPerDay = new Array(prevDays).fill(0);
-    for (const t of prevExp) prevPerDay[Number(t.transaction_date.slice(8, 10)) - 1] += Number(t.amount);
+    for (const t of prevSeriesExp) prevPerDay[Number(t.transaction_date.slice(8, 10)) - 1] += Number(t.amount);
     let cum = 0, prevCum = 0;
     const prevCumArr = prevPerDay.map(v => (prevCum += v));
     series = days.map(d => {
@@ -165,8 +228,8 @@ export function computePeriodStats(transactions: StatTx[], categories: StatCateg
       const mInc = curInc.filter(t => t.transaction_date.startsWith(key)).reduce((a, t) => a + Number(t.amount), 0);
       const mExp = curExp.filter(t => t.transaction_date.startsWith(key)).reduce((a, t) => a + Number(t.amount), 0);
       cum += mExp;
-      prevCum += prevExp.filter(t => t.transaction_date.startsWith(prevKey)).reduce((a, t) => a + Number(t.amount), 0);
-      return { label: format(m, 'MMM', { locale: es }), income: mInc, expense: mExp, cumExpense: cum, prevCumExpense: prevExp.length ? prevCum : null };
+      prevCum += prevSeriesExp.filter(t => t.transaction_date.startsWith(prevKey)).reduce((a, t) => a + Number(t.amount), 0);
+      return { label: format(m, 'MMM', { locale: es }), income: mInc, expense: mExp, cumExpense: cum, prevCumExpense: prevSeriesExp.length ? prevCum : null };
     });
   }
 
@@ -175,8 +238,7 @@ export function computePeriodStats(transactions: StatTx[], categories: StatCateg
   const weekdayTotals = new Array(7).fill(0);
   const weekdayCounts = new Array(7).fill(0);
   // Días transcurridos del periodo (hasta hoy si es el actual) para sacar la media por día.
-  const now = new Date();
-  const lastDay = end < now ? end : now;
+  const lastDay = end < today ? end : today;
   if (lastDay >= start) {
     for (const d of eachDayOfInterval({ start, end: lastDay })) weekdayCounts[(getDay(d) + 6) % 7] += 1;
   }
@@ -200,7 +262,14 @@ export function computePeriodStats(transactions: StatTx[], categories: StatCateg
 
   return {
     label: type === 'month' ? format(start, 'MMMM yyyy', { locale: es }) : format(start, 'yyyy'),
-    prevLabel: type === 'month' ? format(prevStart, 'MMMM', { locale: es }) : format(prevStart, 'yyyy'),
+    // Si el corte alcanza el final del mes anterior, se está comparando con el mes entero.
+    prevLabel: !partial || cut >= pe ? prevName
+      : type === 'month' ? `1–${Number(now.slice(8))} ${format(prevStart, 'MMM', { locale: es })}`
+        : `${prevName} a estas alturas`,
+    prevName,
+    partial,
+    // Sin gasto anterior no hay con qué comparar: todo saldría como subida.
+    changes: prevExp.length ? changesBetween(curExp, prevExp, categories) : [],
     start: s,
     end: e,
     income,

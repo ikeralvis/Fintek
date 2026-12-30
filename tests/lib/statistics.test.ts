@@ -56,6 +56,39 @@ describe('computePeriodStats', () => {
   });
 });
 
+describe('qué ha cambiado', () => {
+  const list = [
+    tx('a', 'expense', 100, '2026-10-05', 'food', 'Mercadona'),
+    tx('b', 'expense', 500, '2026-10-25', 'food', 'Compra grande'),
+    tx('c', 'expense', 160, '2026-11-03', 'food', 'Mercadona'),
+    tx('d', 'expense', 40, '2026-10-02', 'fun', 'Cine'),
+    tx('e', 'expense', 5, '2026-11-02', 'fun', 'Café'),
+  ];
+
+  it('a mitad de mes compara hasta el mismo día', () => {
+    const s = computePeriodStats(list, cats, 'month', new Date(2026, 10, 10), new Date(2026, 10, 10));
+    expect(s.partial).toBe(true);
+    expect(s.prevLabel).toBe('1–10 oct');
+    expect(s.prevExpense).toBe(140);
+    expect(s.series[29].prevCumExpense).toBe(640);
+    expect(s.changes.map(c => [c.name, c.delta, c.driver?.name])).toEqual([
+      ['Supermercado', 60, 'Mercadona'],
+      ['Ocio', -35, 'Cine'],
+    ]);
+  });
+
+  it('con el mes cerrado compara meses enteros', () => {
+    const s = computePeriodStats(list, cats, 'month', new Date(2026, 10, 10), new Date(2026, 11, 30));
+    expect(s.partial).toBe(false);
+    expect(s.prevLabel).toBe('octubre');
+    expect(s.changes[0]).toMatchObject({ name: 'Supermercado', delta: -440, driver: { name: 'Compra grande', delta: -500 } });
+  });
+
+  it('sin gasto anterior no hay cambios que contar', () => {
+    expect(computePeriodStats(list, cats, 'month', new Date(2026, 9, 1), new Date(2026, 11, 30)).changes).toEqual([]);
+  });
+});
+
 describe('periodCsv', () => {
   it('exporta el periodo con importes en formato español', () => {
     const csv = periodCsv(data, cats, '2026-11-01', '2026-11-30').split('\n');

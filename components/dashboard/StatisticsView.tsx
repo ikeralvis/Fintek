@@ -147,6 +147,7 @@ export default function StatisticsView({ transactions, accounts, categories, use
           <div className="md:grid md:grid-cols-12 md:gap-5 space-y-5 md:space-y-0">
             <div className="md:col-span-7 space-y-5">
               <Hero stats={stats} title={title} />
+              {!extra.loading && <ChangesCard stats={stats} />}
               <InternalMovesCard transactions={yearTxs} accounts={accounts} year={year} />
               <EvolutionCard stats={stats} periodType={periodType} />
               <CategoriesCard stats={stats} />
@@ -217,9 +218,40 @@ function Hero({ stats, title }: { stats: ReturnType<typeof computePeriodStats>; 
   );
 }
 
+function ChangesCard({ stats }: { stats: ReturnType<typeof computePeriodStats> }) {
+  if (stats.changes.length === 0) return null;
+  const diff = stats.expense - stats.prevExpense;
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <h2 className="text-sm font-semibold text-foreground">Qué ha cambiado</h2>
+      <p className="text-xs text-muted-foreground">
+        {Math.abs(diff) < 1 ? 'Gastas lo mismo que en ' : <><span className="font-semibold tabular-nums text-foreground">{fmt(Math.abs(diff))}</span> {diff > 0 ? 'más' : 'menos'} de gasto que en </>}
+        {stats.prevLabel}
+      </p>
+      <ul className="mt-2 divide-y divide-border">
+        {stats.changes.map(c => (
+          <li key={c.id} className="flex items-center gap-3 py-2.5">
+            <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: `${c.color}1f` }}>
+              <CategoryIcon name={c.icon} className="w-4.5 h-4.5" style={{ color: c.color }} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block truncate text-sm font-medium text-foreground">{c.name}</span>
+              <span className="block text-xs tabular-nums text-muted-foreground">{fmt(c.prevAmount)} → {fmt(c.amount)}</span>
+              {c.driver && <span className="block truncate text-xs text-muted-foreground">Sobre todo {c.driver.name}</span>}
+            </span>
+            <span className={cn('shrink-0 text-sm font-bold tabular-nums', c.delta > 0 ? 'text-accent-600 dark:text-accent-400' : 'text-secondary-600 dark:text-secondary-400')}>
+              {c.delta > 0 ? '+' : '−'}{fmt(Math.abs(c.delta))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function EvolutionCard({ stats, periodType }: { stats: ReturnType<typeof computePeriodStats>; periodType: PeriodType }) {
   if (periodType === 'month') {
-    const config: ChartConfig = { cumExpense: { label: 'Este mes', color: RED }, prevCumExpense: { label: stats.prevLabel, color: '#a1a1aa' } };
+    const config: ChartConfig = { cumExpense: { label: 'Este mes', color: RED }, prevCumExpense: { label: stats.prevName, color: '#a1a1aa' } };
     const today = format(new Date(), 'yyyy-MM-dd');
     // El mes en curso solo se dibuja hasta hoy.
     const data = stats.series.map((d, i) => ({
@@ -229,7 +261,7 @@ function EvolutionCard({ stats, periodType }: { stats: ReturnType<typeof compute
     return (
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-foreground">Gasto acumulado</h2>
-        <p className="text-xs text-muted-foreground">Cómo vas frente a {stats.prevLabel}</p>
+        <p className="text-xs text-muted-foreground">Cómo vas frente a {stats.prevName}</p>
         <ChartContainer config={config} className="h-[200px] mt-3">
           <LineChart data={data} margin={{ top: 5, right: 5, left: -10, bottom: 0 }}>
             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} interval={4} />

@@ -16,6 +16,7 @@ Comportamiento del producto. Cómo está montado: [docs/agents/arquitectura.md](
 - **Gasto compartido** (`shared_amount`): la cuenta baja por el importe completo; tu gasto es el importe menos la parte de otros.
 - **Reembolso** (`reimburses_id`): entra en la cuenta pero no cuenta como ingreso, salvo lo que te devuelvan de más.
 - **Compensación**: en la misma categoría y mes, los ingresos restan de los gastos (p. ej. un Bizum enviado y devuelto).
+- **Comparar periodos** (Estadísticas): un mes o año sin acabar se compara con el anterior hasta el mismo día.
 - **Presupuesto del mes**: ingreso previsto − ahorro previsto − margen = lo que se reparte por categorías. A una categoría le cuentan sus gastos y también sus traspasos; las categorías de ahorro van aparte.
 - **Inversión**: el saldo es el último valor apuntado; el rendimiento descuenta lo aportado y es ponderado por tiempo (cabecera de `lib/investments.ts`).
 - **Apartados**: sub-saldos virtuales dentro de una cuenta; no cambian su saldo y entre todos no pueden superarlo.
