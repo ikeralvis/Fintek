@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -201,7 +202,7 @@ export default function AccountDetailView({ account, initialTransactions, catego
 
     const changeType = async (type: string) => {
         if (type === accountType) return;
-        if (accountType === 'investment' && !confirm('La cuenta dejará de aparecer en Inversiones. ¿Cambiar el tipo?')) return;
+        if (accountType === 'investment' && !(await confirmAction({ title: '¿Cambiar el tipo?', description: 'La cuenta dejará de aparecer en Inversiones.', confirmLabel: 'Cambiar', destructive: false }))) return;
         const previous = accountType;
         setAccountType(type);
         setSavingType(true);
@@ -219,7 +220,7 @@ export default function AccountDetailView({ account, initialTransactions, catego
     };
 
     const handleCancelAccount = async () => {
-        if (!confirm('¿Deseas cancelar esta cuenta? Se mantendrá el historial de transacciones para auditoría.')) return;
+        if (!(await confirmAction({ title: '¿Cancelar esta cuenta?', description: 'Se mantendrá el historial de movimientos.', confirmLabel: 'Cancelar cuenta' }))) return;
         setIsDeleting(true);
         try {
             await cancelAccount(account.id);
@@ -233,7 +234,7 @@ export default function AccountDetailView({ account, initialTransactions, catego
     };
 
     const handleDeleteTransaction = async (tx: Transaction) => {
-        if (!confirm('¿Eliminar esta transacción?')) return;
+        if (!(await confirmAction({ title: '¿Eliminar este movimiento?' }))) return;
         setDeletingId(tx.id);
         try {
             if (tx.type === 'transfer') {

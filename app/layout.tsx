@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { GeistSans } from "geist/font/sans";
@@ -89,6 +90,7 @@ export default async function RootLayout({
       <body className={`${GeistSans.variable} font-sans antialiased text-foreground bg-background`}>
         <ThemeProvider nonce={nonce}>
           {children}
+          <ConfirmDialog />
           <Toaster position="top-center" richColors closeButton />
           <CookieConsent />
         </ThemeProvider>

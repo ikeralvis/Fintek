@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { AccountPickerSheet, type PickerAccount } from '@/components/ui/account-picker-sheet';
 import { CARD_COLORS, DEFAULT_CARD_COLOR } from '@/lib/cardColors';
 import { cn } from '@/lib/utils';
@@ -44,14 +44,27 @@ export default function CardDialog({ initial, accounts, url, onClose, onSave, on
   };
 
   return (
-    <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="p-5 sm:max-w-md"
-        // El token no se vuelve a mostrar: que un toque fuera no lo cierre sin querer.
-        onInteractOutside={e => { if (token) e.preventDefault(); }}
-      >
-        <DialogTitle>{token ? 'Copia el token' : initial ? 'Editar tarjeta' : 'Nueva tarjeta'}</DialogTitle>
+    <Modal
+      open
+      onClose={onClose}
+      title={token ? 'Copia el token' : initial ? 'Editar tarjeta' : 'Nueva tarjeta'}
+      className="sm:max-w-md"
+      // El token no se vuelve a mostrar: que un toque fuera no lo cierre sin querer.
+      onInteractOutside={e => { if (token) e.preventDefault(); }}
+      footer={
+    token ? (
+            <button type="button" onClick={onClose} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
+              Ya lo he copiado
+            </button>
+    ) : (
+            <button type="submit" form="card-form" disabled={!!problem || busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {problem ?? (initial ? 'Guardar cambios' : 'Crear y ver token')}
+            </button>
+    )
+      }
+    >
+        <div className="space-y-4">
         <PayCard name={name.trim()} color={color} account={account} footnote={token ? 'Lista para usar' : 'Atajo de Apple Pay'} className="mx-auto max-w-72" />
 
         {token ? (
@@ -61,12 +74,9 @@ export default function CardDialog({ initial, accounts, url, onClose, onSave, on
             </p>
             <CopyRow label="Dirección (URL)" value={url} />
             <CopyRow label="Cabecera Authorization" value={`Bearer ${token}`} />
-            <button type="button" onClick={onClose} className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
-              Ya lo he copiado
-            </button>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-4">
+          <form id="card-form" onSubmit={submit} className="space-y-4">
             <label className="block space-y-1.5">
               <span className="text-sm font-medium text-foreground">Nombre de la tarjeta</span>
               <input
@@ -101,10 +111,6 @@ export default function CardDialog({ initial, accounts, url, onClose, onSave, on
                 ))}
               </div>
             </fieldset>
-            <button type="submit" disabled={!!problem || busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold">
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-              {problem ?? (initial ? 'Guardar cambios' : 'Crear y ver token')}
-            </button>
             {onRevoke && (
               <button type="button" onClick={onRevoke} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400">
                 <Trash2 className="h-4 w-4" /> Revocar su token
@@ -112,7 +118,7 @@ export default function CardDialog({ initial, accounts, url, onClose, onSave, on
             )}
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+        </div>
+    </Modal>
   );
 }

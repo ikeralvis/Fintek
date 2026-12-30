@@ -24,7 +24,9 @@ Mira las props en el fichero antes de usarlo.
 
 ## Presentación
 
-- `Dialog` (`dialog.tsx`): hoja inferior en móvil, diálogo centrado desde `sm`.
+- `Modal` (`modal.tsx`): el modal por defecto. Hoja inferior en móvil, diálogo desde `sm`, con título y `footer` fijos.
+- Confirmar algo: `await confirmAction({ title, description, confirmLabel })` (`confirm-dialog.tsx`). Nunca `confirm()`.
+- `Dialog` (`dialog.tsx`): la base, para lo que `Modal` no cubra.
 - `Tabs`, `DropdownMenu`, `Button`, `Card`, `Badge`, `Skeleton`.
 - `chart.tsx`: envoltorio de Recharts.
 - `ServiceLogo`: logo de un pago recurrente. `TransactionSuccess`: confirmación tras guardar.

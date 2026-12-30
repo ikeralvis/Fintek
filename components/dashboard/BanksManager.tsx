@@ -1,9 +1,11 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState } from 'react';
 import { Plus, Trash2, Building2, AlertCircle, Check, Edit2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 
 type Bank = {
   id: string;
@@ -148,7 +150,7 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
   };
 
   const handleDeleteBank = async (bankId: string, bankName: string) => {
-    if (!confirm(`¿Estás seguro de eliminar "${bankName}"?`)) return;
+    if (!(await confirmAction({ title: `¿Eliminar "${bankName}"?` }))) return;
 
     try {
       const { error } = await supabase
@@ -188,12 +190,19 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
       </button>
 
       {/* Formulario de alta: Bottom Sheet (100% ancho en móvil, centrado en desktop) */}
-      <Dialog open={showForm} onOpenChange={(open) => { if (!open) resetForm(); }}>
-        <DialogContent className="w-full sm:max-w-md p-0 gap-0">
-          <DialogHeader className="px-5 py-4 border-b border-border">
-            <DialogTitle>Añadir Banco</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleAddBank} className="p-5 space-y-5">
+      <Modal
+        open={showForm}
+        onClose={resetForm}
+        title="Añadir banco"
+        className="sm:max-w-md"
+        footer={
+          <>
+            <Button type="button" variant="secondary" size="lg" onClick={resetForm}>Cancelar</Button>
+            <Button type="submit" form="bank-form" size="lg" disabled={loading}>{loading ? 'Guardando...' : 'Crear banco'}</Button>
+          </>
+        }
+      >
+          <form id="bank-form" onSubmit={handleAddBank} className="space-y-5">
             <div>
               <label htmlFor="bank-select" className="block text-sm font-semibold text-foreground mb-3">Banco</label>
               <select
@@ -282,34 +291,26 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
               </div>
             )}
 
-            <div className="flex gap-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="flex-1 px-6 py-3 border border-border rounded-xl font-semibold text-foreground hover:bg-muted/60 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
-              >
-                {loading ? 'Guardando...' : 'Crear Banco'}
-              </button>
-            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+      </Modal>
 
       {/* Edición: mismo patrón Bottom Sheet */}
-      <Dialog open={!!editingBankId} onOpenChange={(open) => { if (!open) setEditingBankId(null); }}>
-        <DialogContent className="w-full sm:max-w-md p-0 gap-0">
-          <DialogHeader className="px-5 py-4 border-b border-border">
-            <DialogTitle>Editar Banco</DialogTitle>
-          </DialogHeader>
+      <Modal
+        open={!!editingBankId}
+        onClose={() => setEditingBankId(null)}
+        title="Editar banco"
+        className="sm:max-w-md"
+        footer={
+          editingBank && (
+            <>
+              <Button type="button" variant="secondary" size="lg" onClick={() => setEditingBankId(null)}>Cancelar</Button>
+              <Button type="button" size="lg" disabled={loading} onClick={() => handleUpdateBank(editingBank.id)}>{loading ? 'Guardando...' : 'Guardar'}</Button>
+            </>
+          )
+        }
+      >
           {editingBank && (
-            <div className="p-5 space-y-5">
+            <div className="space-y-5">
               <input
                 type="text"
                 value={editBankName}
@@ -357,28 +358,9 @@ export default function BanksManager({ initialBanks, userId, onBanksUpdate }: Pr
                 placeholder="URL personalizada..."
                 className="w-full px-3 py-2.5 border border-border rounded-lg text-sm font-medium bg-muted/60 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
               />
-
-              <div className="flex gap-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateBank(editingBank.id)}
-                  disabled={loading}
-                  className="flex-1 px-4 py-2.5 bg-secondary-500 text-white rounded-lg text-sm font-semibold hover:bg-secondary-600 transition-colors disabled:opacity-50"
-                >
-                  {loading ? 'Guardando...' : 'Guardar'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingBankId(null)}
-                  className="flex-1 px-4 py-2 border border-border rounded-lg text-sm font-semibold hover:bg-muted/60 transition-colors"
-                >
-                  Cancelar
-                </button>
-              </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+      </Modal>
 
       {/* Lista de bancos */}
       <div className="space-y-3">

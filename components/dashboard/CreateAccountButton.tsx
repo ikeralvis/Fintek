@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Plus, X, Wallet, CreditCard, Check, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Wallet, CreditCard, Check, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 
 type Bank = {
   id: string;
@@ -21,13 +22,8 @@ type Props = {
 export default function CreateAccountButton({ banks }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const router = useRouter();
   const supabase = createClient();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Form State
   const [name, setName] = useState('');
@@ -97,30 +93,20 @@ export default function CreateAccountButton({ banks }: Props) {
         <span>Cuenta</span>
       </button>
 
-      {/* Modal a pantalla completa usando Portal */}
-      {mounted && isOpen && createPortal(
-        <div 
-          className="fixed inset-0 bg-card flex flex-col"
-          style={{ zIndex: 99999 }}
-        >
-          {/* Header del modal */}
-          <div className="flex items-center justify-between px-4 py-4 border-b border-border bg-card">
-            <button
-              onClick={() => setIsOpen(false)}
-              className="p-2 -ml-2 rounded-full hover:bg-muted transition-colors"
-            >
-              <X className="w-6 h-6 text-muted-foreground" />
-            </button>
-            <h2 className="text-lg font-bold text-foreground">Nueva Cuenta</h2>
-            <div className="w-10" />
-          </div>
-
-          {/* Contenido del formulario */}
-          <div className="flex-1 overflow-y-auto bg-card">
-            <form onSubmit={handleSubmit} className="px-4 py-6 max-w-lg mx-auto space-y-8">
-
+      <Modal
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Nueva cuenta"
+        footer={
+          <Button type="submit" form="account-form" size="lg" className="w-full" disabled={loading || !name || !bankId || !initialBalance}>
+            {loading && <Loader2 className="animate-spin" />}
+            {loading ? 'Creando...' : 'Crear cuenta'}
+          </Button>
+        }
+      >
+        <form id="account-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Saldo Inicial */}
-              <div className="text-center py-6">
+              <div className="text-center py-2">
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Saldo Inicial</p>
                 <div className="inline-flex items-center justify-center">
                   <span className="text-3xl font-bold text-muted-foreground/60 mr-1">€</span>
@@ -230,23 +216,8 @@ export default function CreateAccountButton({ banks }: Props) {
                   <div className={`w-5 h-5 bg-card rounded-full absolute top-0.5 transition-all shadow-sm ${isFavorite ? 'left-5' : 'left-0.5'}`} />
                 </button>
               </div>
-
-              {/* Botón Submit */}
-              <div className="pt-4 pb-8">
-                <button
-                  type="submit"
-                  disabled={loading || !name || !bankId || !initialBalance}
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:cursor-not-allowed py-4 rounded-2xl font-bold text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-                >
-                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loading ? 'Creando...' : 'Crear Cuenta'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+        </form>
+      </Modal>
     </>
   );
 }

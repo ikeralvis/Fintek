@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Loader2, Plus, Smartphone } from 'lucide-react';
@@ -69,7 +70,7 @@ export default function ShortcutsSettings() {
   };
 
   const revoke = async (token: Token) => {
-    if (!window.confirm(`El atajo «${token.name}» dejará de funcionar. ¿Revocar su token?`)) return;
+    if (!(await confirmAction({ title: '¿Revocar el token?', description: `El atajo «${token.name}» dejará de funcionar.`, confirmLabel: 'Revocar' }))) return;
     const { error } = await createClient().from('api_tokens').delete().eq('id', token.id);
     if (error) {
       toast.error('No se pudo revocar');

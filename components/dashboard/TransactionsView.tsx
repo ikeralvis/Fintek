@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, ChevronLeft, ChevronRight, X, Database, CalendarRange, List, LayoutGrid } from 'lucide-react';
@@ -203,7 +204,7 @@ export default function TransactionsView({ initialTransactions, accounts, catego
     };
 
     const handleDeleteTransaction = async (tx: Transaction) => {
-        if (!confirm('¿Eliminar esta transacción?')) return;
+        if (!(await confirmAction({ title: '¿Eliminar este movimiento?' }))) return;
 
         setDeletingId(tx.id);
         try {

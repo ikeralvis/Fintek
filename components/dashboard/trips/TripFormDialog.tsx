@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { todayLocal } from '@/lib/utils/localDate';
 import { tripDays, type Trip } from '@/lib/trips';
 import type { TripDraft } from '@/lib/useTrips';
@@ -40,10 +40,22 @@ export default function TripFormDialog({ trip, onClose, onSave }: Props) {
   };
 
   return (
-    <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent aria-describedby={undefined} className="p-5">
-        <DialogTitle>{trip ? 'Editar viaje' : 'Nuevo viaje'}</DialogTitle>
-        <form onSubmit={submit} className="space-y-4">
+    <Modal
+      open
+      onClose={onClose}
+      title={trip ? 'Editar viaje' : 'Nuevo viaje'}
+      footer={
+          <button
+            type="submit"
+            form="trip-form"
+            disabled={!!problem || saving}
+            className="h-12 w-full rounded-xl text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transform-none"
+          >
+            {saving ? 'Guardando…' : problem ?? (trip ? 'Guardar cambios' : 'Crear viaje')}
+          </button>
+      }
+    >
+        <form id="trip-form" onSubmit={submit} className="space-y-4">
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-foreground">Destino</span>
             <input value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder="Burdeos" className={field} />
@@ -70,15 +82,7 @@ export default function TripFormDialog({ trip, onClose, onSave }: Props) {
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {days > 0 ? `${days} ${days === 1 ? 'día' : 'días'}` : 'La vuelta no puede ser antes de la ida'}
           </p>
-          <button
-            type="submit"
-            disabled={!!problem || saving}
-            className="h-12 w-full rounded-xl text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transform-none"
-          >
-            {saving ? 'Guardando…' : problem ?? (trip ? 'Guardar cambios' : 'Crear viaje')}
-          </button>
         </form>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }

@@ -9,9 +9,9 @@ Complementa a [ROADMAP_MOVIL.md](ROADMAP_MOVIL.md). Tamaños: **S** (una tarde),
 
 | Fase | Qué | Estado | Tamaño |
 |---|---|---|---|
-| 0 | Cerrar lo que está sin subir: probar la navegación en móvil, iPad y PC, y decidir el commit | **Siguiente** | S |
-| 1 | Navegación: barra lateral, barras flotantes y ajustes en columna | Hecho, sin probar en dispositivos | M |
-| 2 | Componentes estándar (modales, confirmaciones, cabeceras) | Pendiente | M |
+| 0 | Probar la navegación en móvil, iPad y PC | Probado; el menú «Más» del iPad, rehecho sin subir | S |
+| 1 | Navegación: barra lateral, barras flotantes y ajustes en columna | Hecho y subido | M |
+| 2 | Componentes estándar (modales, confirmaciones, cabeceras) | En curso: quedan los formularios únicos ([modales](agents/modales.md)) y las cabeceras | M |
 | 3 | Preferencias y reglas propias (incluye los avisos de traspasos) | Pendiente | M |
 | 4 | Importación sencilla | Pendiente | M–L |
 | 5 | Pagos automáticos, estadísticas y presupuestos | Pendiente | M |

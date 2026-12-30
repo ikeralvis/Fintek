@@ -1,11 +1,13 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useMemo, useState } from 'react';
 import { Plus, Trash2, Tag, AlertCircle, Pencil, Check, Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import CategoryIcon, { AVAILABLE_ICONS, iconLabels } from '@/components/ui/CategoryIcon';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 import { groupCategories } from '@/lib/categoryGroups';
 
 type Category = {
@@ -114,13 +116,18 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
     }
   };
 
+  const closeEdit = () => {
+    setEditingId(null);
+    setShowEditIconPicker(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await handleAddCategory(newCategoryName);
   };
 
   const handleDeleteCategory = async (categoryId: string, categoryName: string) => {
-    if (!confirm(`¿Eliminar "${categoryName}"?`)) return;
+    if (!(await confirmAction({ title: `¿Eliminar "${categoryName}"?` }))) return;
     try {
       await supabase.from('categories').delete().eq('id', categoryId);
       setCategories(categories.filter(cat => cat.id !== categoryId));
@@ -310,12 +317,19 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
       </div>
 
       {/* Edición: Bottom Sheet (idéntico patrón al resto de la app) */}
-      <Dialog open={!!editingId} onOpenChange={(open) => { if (!open) { setEditingId(null); setShowEditIconPicker(false); } }}>
-        <DialogContent className="w-full sm:max-w-md p-0 gap-0">
-          <DialogHeader className="px-5 py-4 border-b border-border">
-            <DialogTitle>Editar Categoría</DialogTitle>
-          </DialogHeader>
-          <div className="p-5 space-y-4">
+      <Modal
+        open={!!editingId}
+        onClose={closeEdit}
+        title="Editar categoría"
+        className="sm:max-w-md"
+        footer={
+          <>
+            <Button type="button" variant="secondary" size="lg" onClick={closeEdit}>Cancelar</Button>
+            <Button type="button" size="lg" disabled={loading} onClick={handleUpdateCategory}>Guardar</Button>
+          </>
+        }
+      >
+          <div className="space-y-4">
             <input
               type="text"
               value={editName}
@@ -358,14 +372,8 @@ export default function CategoriesManager({ initialCategories, userId }: Props) 
                 </button>
               ))}
             </div>
-
-            <div className="flex gap-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-              <button onClick={handleUpdateCategory} disabled={loading} className="flex-1 bg-primary text-primary-foreground py-2.5 rounded-lg text-sm font-bold disabled:opacity-50">Guardar</button>
-              <button onClick={() => { setEditingId(null); setShowEditIconPicker(false); }} className="flex-1 bg-muted text-foreground py-2.5 rounded-lg text-sm font-bold">Cancelar</button>
-            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

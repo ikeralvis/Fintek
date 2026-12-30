@@ -1,8 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 import PendingBanner from './PendingBanner';
 import { useEffect, useMemo, useState } from 'react';
-import { Settings2, X, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
+import { Settings2, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 import { format, isSameMonth, parseISO } from 'date-fns';
 import { useDashboard } from '@/lib/DashboardContext';
 import NetWorthCard from './NetWorthCard';
@@ -223,18 +225,16 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
         </div>
       </div>
 
-      {isCustomizeOpen && (
-        <div className="fixed inset-0 bg-black/50 z-[200] flex items-end sm:items-center justify-center animate-fade-in">
-          <div className="bg-card w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] overflow-hidden animate-slide-up">
-            <div className="px-4 py-3 flex items-center justify-between border-b border-border">
-              <button onClick={() => setIsCustomizeOpen(false)} className="p-2 rounded-full hover:bg-muted transition-colors">
-                <X className="w-5 h-5 text-foreground" />
-              </button>
-              <h2 className="text-base font-bold text-foreground">Personalizar inicio</h2>
-              <div className="w-9" />
-            </div>
-
-            <div className="overflow-y-auto max-h-[65vh] p-4 space-y-5">
+      <Modal
+        open={isCustomizeOpen}
+        onClose={() => setIsCustomizeOpen(false)}
+        title="Personalizar inicio"
+        className="sm:max-w-md"
+        footer={
+          <Button type="button" size="lg" className="w-full" onClick={() => setIsCustomizeOpen(false)}>Listo</Button>
+        }
+      >
+        <div className="space-y-5">
               {(['main', 'side'] as Column[]).map(column => (
                 <div key={column} className="space-y-2">
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">
@@ -274,19 +274,8 @@ export default function DashboardContent({ firstName }: { readonly firstName: st
                     })}
                 </div>
               ))}
-            </div>
-
-            <div className="p-4 border-t border-border bg-card pb-6">
-              <button
-                onClick={() => setIsCustomizeOpen(false)}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-3 rounded-xl font-bold text-sm transition-all"
-              >
-                Listo
-              </button>
-            </div>
-          </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

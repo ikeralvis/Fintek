@@ -7,7 +7,7 @@ import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ArrowLeft, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDashboard } from '@/lib/DashboardContext';
 import { countryName } from '@/lib/countries';
@@ -30,7 +30,7 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
   const router = useRouter();
   const { categories, accounts } = useDashboard();
   const { state, transactions, loadingHistory, reload, saveTrip, deleteTrip, updateLinks } = useTrips();
-  const [dialog, setDialog] = useState<'edit' | 'delete' | 'pick' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'pick' | null>(null);
   // Un viaje recién creado abre el selector con los gastos de sus fechas ya marcados.
   const [proposing, setProposing] = useState(isNew);
   const today = todayLocal();
@@ -67,6 +67,12 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
   };
 
   const remove = async () => {
+    const accepted = await confirmAction({
+      title: `¿Borrar el viaje a ${trip?.name}?`,
+      description: 'Se pierde el viaje y sus vínculos. Los movimientos no se tocan.',
+      confirmLabel: 'Borrar viaje',
+    });
+    if (!accepted) return;
     const error = await deleteTrip(tripId);
     if (error) return toast.error(error);
     toast.success('Viaje borrado. Tus movimientos siguen ahí.');
@@ -108,7 +114,7 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
         {back}
         <div className="flex gap-1">
           <button type="button" onClick={() => setDialog('edit')} className={iconButton} aria-label="Editar viaje"><Pencil className="h-4 w-4" /></button>
-          <button type="button" onClick={() => setDialog('delete')} className={iconButton} aria-label="Borrar viaje"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" onClick={remove} className={iconButton} aria-label="Borrar viaje"><Trash2 className="h-4 w-4" /></button>
         </div>
       </div>
 
@@ -195,17 +201,6 @@ export default function TripDetailView({ tripId, isNew }: { tripId: string; isNe
           onSave={(add, drop) => updateLinks(tripId, add, drop)}
         />
       )}
-
-      <Dialog open={dialog === 'delete'} onOpenChange={o => { if (!o) setDialog(null); }}>
-        <DialogContent>
-          <DialogTitle>¿Borrar el viaje a {trip.name}?</DialogTitle>
-          <DialogDescription>Se pierde el viaje y sus vínculos. Los movimientos no se tocan.</DialogDescription>
-          <DialogFooter>
-            <button type="button" onClick={() => setDialog(null)} className="min-h-11 rounded-xl bg-muted px-4 text-sm font-semibold text-foreground">Cancelar</button>
-            <button type="button" onClick={remove} className="min-h-11 rounded-xl bg-destructive px-4 text-sm font-semibold text-destructive-foreground">Borrar viaje</button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

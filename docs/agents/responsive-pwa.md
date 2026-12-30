@@ -4,6 +4,7 @@
 
 - Primero móvil. `sm:` pasa hojas a diálogos; `md:` es el salto a escritorio (navegación y rejillas); `lg:`/`xl:` son raros.
 - Navegación, toda desde `lib/navigation.ts`: `BottomNav` flotante en móvil (`md:hidden`), `TopNav` flotante de `md` a `lg` (iPad en vertical) y `SideNav` lateral desde `lg`, plegable (ancho en `--sidenav`).
+- «Más» abre `MoreSheet` (cuadrícula) igual en móvil que en iPad vertical.
 - Barras flotantes: clase `liquid-glass`. Entre `md` y `lg` las cabeceras de página no son fijas (`md:max-lg:static`).
 - El layout ya reserva hueco para la barra inferior (`pb-24 md:pb-0`). Lo que fijes abajo debe contar con ella y con `env(safe-area-inset-bottom)`.
 - Alturas con `dvh`, no `vh`.

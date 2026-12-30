@@ -1,10 +1,11 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Trash2, PiggyBank, Target } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Modal } from '@/components/ui/modal';
 import { NumericInput } from '@/components/ui/numeric-input';
 import { createPocket, movePocketMoney, deletePocket, updatePocketGoal } from '@/lib/actions/pockets';
 import { goalProgress } from '@/lib/savingsGoals';
@@ -88,7 +89,7 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
   };
 
   const handleDelete = async (p: Pocket) => {
-    if (!confirm(`¿Eliminar "${p.name}"? Su dinero volverá a estar disponible en la cuenta.`)) return;
+    if (!(await confirmAction({ title: `¿Eliminar "${p.name}"?`, description: 'Su dinero volverá a estar disponible en la cuenta.' }))) return;
     const res = await deletePocket(account.id, p.id);
     if (res.error) toast.error(res.error);
     else { toast.success('Apartado eliminado'); invalidateHomeData(); router.refresh(); }
@@ -189,10 +190,22 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
       </div>
 
       {/* Crear apartado */}
-      <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent>
-          <DialogTitle>Nuevo apartado</DialogTitle>
-          <div className="space-y-4">
+      <Modal
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nuevo apartado"
+        footer={
+            <button
+              onClick={handleCreate}
+              disabled={busy || !name.trim()}
+              className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+            >
+              {busy ? 'Creando…' : 'Crear apartado'}
+            </button>
+        }
+      >
+        <div className="space-y-4">
+
             <input
               value={name}
               onChange={e => setName(e.target.value)}
@@ -214,25 +227,15 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
                 />
               ))}
             </div>
-            <button
-              onClick={handleCreate}
-              disabled={busy || !name.trim()}
-              className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
-            >
-              {busy ? 'Creando…' : 'Crear apartado'}
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </Modal>
 
       {/* Objetivo */}
-      <Dialog open={!!editingGoal} onOpenChange={o => !o && setEditingGoal(null)}>
-        <DialogContent>
-          <DialogTitle>Objetivo de {editingGoal?.name}</DialogTitle>
-          <div className="space-y-4">
-            <NumericInput value={target} onValueChange={setTarget} placeholder="Importe objetivo" currencySymbol="€" className="w-full rounded-xl bg-muted/60 px-4 py-3 text-lg font-semibold" />
-            {parsedTarget && <GoalDateInput value={targetDate} onChange={setTargetDate} />}
-            {editingGoal && parsedTarget && <GoalPreview pocket={{ ...editingGoal, target_amount: parsedTarget, target_date: targetDate || null }} />}
+      <Modal
+        open={!!editingGoal}
+        onClose={() => setEditingGoal(null)}
+        title={`Objetivo de ${editingGoal?.name ?? ''}`}
+        footer={
             <button
               onClick={handleSaveGoal}
               disabled={busy}
@@ -240,15 +243,33 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
             >
               {busy ? 'Guardando…' : parsedTarget ? 'Guardar objetivo' : 'Quitar objetivo'}
             </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        }
+      >
+        <div className="space-y-4">
+
+            <NumericInput value={target} onValueChange={setTarget} placeholder="Importe objetivo" currencySymbol="€" className="w-full rounded-xl bg-muted/60 px-4 py-3 text-lg font-semibold" />
+            {parsedTarget && <GoalDateInput value={targetDate} onChange={setTargetDate} />}
+            {editingGoal && parsedTarget && <GoalPreview pocket={{ ...editingGoal, target_amount: parsedTarget, target_date: targetDate || null }} />}
+        </div>
+      </Modal>
 
       {/* Añadir / retirar */}
-      <Dialog open={!!move} onOpenChange={o => !o && setMove(null)}>
-        <DialogContent>
-          <DialogTitle>{move?.kind === 'add' ? 'Añadir a' : 'Retirar de'} {move?.pocket.name}</DialogTitle>
-          <div className="space-y-4">
+      <Modal
+        open={!!move}
+        onClose={() => setMove(null)}
+        title={`${move?.kind === 'add' ? 'Añadir a' : 'Retirar de'} ${move?.pocket.name ?? ''}`}
+        footer={
+            <button
+              onClick={handleMove}
+              disabled={busy || moveValue <= 0 || moveValue > maxForMove}
+              className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+            >
+              {busy ? 'Guardando…' : move?.kind === 'add' ? 'Añadir dinero' : 'Retirar dinero'}
+            </button>
+        }
+      >
+        <div className="space-y-4">
+
             <NumericInput value={amount} onValueChange={setAmount} placeholder="0,00" currencySymbol="€" className="w-full rounded-xl bg-muted/60 px-4 py-3 text-lg font-semibold" />
             <p className={cn('text-xs', moveValue > maxForMove ? 'text-destructive' : 'text-muted-foreground')}>
               {move?.kind === 'add' ? 'Disponible en la cuenta' : 'Saldo del apartado'}: {formatCurrency(maxForMove)}
@@ -260,16 +281,8 @@ export default function PocketsView({ account, pockets }: Readonly<{ account: Ac
               maxLength={200}
               className="w-full rounded-xl bg-muted/60 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-ring"
             />
-            <button
-              onClick={handleMove}
-              disabled={busy || moveValue <= 0 || moveValue > maxForMove}
-              className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
-            >
-              {busy ? 'Guardando…' : move?.kind === 'add' ? 'Añadir dinero' : 'Retirar dinero'}
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Ellipsis, Plus } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
+import { Menu, Plus } from 'lucide-react';
+import MoreSheet from '@/components/layout/MoreSheet';
 import NavPill from '@/components/layout/NavPill';
 import { NAV_ITEMS, NEW_TRANSACTION_HREF, isNavActive } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -14,6 +15,7 @@ const moreItems = NAV_ITEMS.filter(i => !i.tablet);
 /** Barra flotante de cristal arriba: iPad en vertical y ventanas estrechas. */
 export default function TopNav() {
   const pathname = usePathname();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreActive = moreItems.some(i => isNavActive(pathname, i));
 
   return (
@@ -36,27 +38,15 @@ export default function TopNav() {
             </Link>
           );
         })}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="Más secciones"
-            className={cn('flex h-9 w-9 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring', moreActive ? 'bg-primary text-primary-foreground' : 'text-foreground')}
-          >
-            <Ellipsis className="h-4 w-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-52">
-            {moreItems.map(item => {
-              const Icon = item.icon;
-              return (
-                <DropdownMenuItem key={item.key} asChild>
-                  <Link href={item.href} className={cn('flex cursor-pointer items-center gap-2 py-2', isNavActive(pathname, item) && 'font-semibold')}>
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                    {item.name}
-                  </Link>
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <button
+          type="button"
+          onClick={() => setIsMoreOpen(true)}
+          aria-expanded={isMoreOpen}
+          className={cn('flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-transform active:scale-95 motion-reduce:transition-none', moreActive ? 'bg-primary text-primary-foreground' : 'text-foreground')}
+        >
+          <Menu className="h-4 w-4" />
+          Más
+        </button>
       </div>
       <Link
         href={NEW_TRANSACTION_HREF}
@@ -66,6 +56,7 @@ export default function TopNav() {
       >
         <Plus className="h-5 w-5" />
       </Link>
+      <MoreSheet open={isMoreOpen} onClose={() => setIsMoreOpen(false)} items={moreItems} />
     </nav>
   );
 }

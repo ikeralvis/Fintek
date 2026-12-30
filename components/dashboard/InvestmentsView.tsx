@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -548,7 +549,7 @@ function RecordsTab({ accounts, snapshots, contributions, userId, onChanged }: {
   };
 
   const deleteContribution = async (c: InvContribution) => {
-    if (!confirm('¿Eliminar esta aportación?')) return;
+    if (!(await confirmAction({ title: '¿Eliminar esta aportación?' }))) return;
     const acc = accounts.find(a => a.id === c.account_id);
     const { error } = await supabase.from('investment_contributions').delete().eq('id', c.id);
     if (error) { toast.error('No se pudo eliminar'); return; }
@@ -570,7 +571,7 @@ function RecordsTab({ accounts, snapshots, contributions, userId, onChanged }: {
   };
 
   const deleteSnapshot = async (s: InvSnapshot) => {
-    if (!confirm('¿Eliminar este registro?')) return;
+    if (!(await confirmAction({ title: '¿Eliminar este registro?' }))) return;
     const { error } = await supabase.from('investment_snapshots').delete().eq('id', s.id);
     if (error) { toast.error('No se pudo eliminar'); return; }
     await syncBalance(s.account_id, snapshots.filter(x => x.id !== s.id));

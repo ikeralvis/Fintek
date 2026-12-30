@@ -1,5 +1,6 @@
 'use client';
 
+import { confirmAction } from '@/components/ui/confirm-dialog';
 import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Pause, Play, Trash2, ChevronRight, CalendarClock, PiggyBank, ArrowDownLeft, Receipt } from 'lucide-react';
@@ -273,7 +274,7 @@ export default function SubscriptionsPage({ initialSubscriptions, accounts, cate
   };
 
   const handleDelete = async (sub: Subscription) => {
-    if (!confirm(`¿Eliminar "${sub.name}"?`)) return;
+    if (!(await confirmAction({ title: `¿Eliminar "${sub.name}"?` }))) return;
     setDeletingId(sub.id);
     try {
       const { error } = await supabase.from('subscriptions').delete().eq('id', sub.id);

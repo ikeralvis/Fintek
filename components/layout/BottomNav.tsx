@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, Plus } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import MoreSheet from '@/components/layout/MoreSheet';
 import NavPill from '@/components/layout/NavPill';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS, NEW_TRANSACTION_HREF, isNavActive, type NavItem } from '@/lib/navigation';
@@ -67,30 +67,7 @@ export default function BottomNav() {
         </button>
       </nav>
 
-      <Dialog open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-        <DialogContent className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <DialogTitle>Menú</DialogTitle>
-          <DialogDescription className="sr-only">Resto de secciones de la app</DialogDescription>
-          <div className="grid grid-cols-3 gap-x-3 gap-y-4">
-            {menuItems.map(item => (
-              <Link
-                key={item.key}
-                href={item.href}
-                onClick={() => setIsMoreOpen(false)}
-                className="flex flex-col items-center gap-2 text-center transition-transform active:scale-95 motion-reduce:transition-none"
-              >
-                <span className={cn(
-                  'flex h-14 w-14 items-center justify-center rounded-2xl',
-                  isNavActive(pathname, item) ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
-                )}>
-                  <item.icon className="h-6 w-6" strokeWidth={1.5} />
-                </span>
-                <span className="text-[11px] font-medium text-muted-foreground">{item.name}</span>
-              </Link>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <MoreSheet open={isMoreOpen} onClose={() => setIsMoreOpen(false)} items={menuItems} />
     </>
   );
 }
