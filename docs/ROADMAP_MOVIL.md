@@ -3,14 +3,8 @@
 Fecha: 11 de diciembre de 2026. Sale de revisar el código, no de medir el uso real.
 Tamaños: **S** (una tarde), **M** (unos días), **L** (una o dos semanas).
 
-## Resumen
-
-El mayor freno en el móvil es **meter datos**. La propuesta, en este orden:
-
-1. ~~Arreglar los fallos de la entrada e importación~~ (hecho).
-2. Importar desde capturas de pantalla (M).
-3. Categorizar con IA lo que las reglas no resuelven (S, sobre el punto 2).
-4. Asistente con tool calling (L). Solo si los puntos 2 y 3 se quedan cortos.
+Detalle de las ideas de móvil, importación e IA. El mayor freno en el móvil es **meter datos**. El orden y el
+estado están en [ROADMAP_PRODUCTO.md](ROADMAP_PRODUCTO.md#orden-y-estado).
 
 ## 1. Pulir lo que ya hay
 
@@ -132,15 +126,6 @@ si se añade un asistente de verdad.
 | **Enable Banking** (PSD2) | Movimientos automáticos. Gratis en modo restringido para tus propias cuentas. | Solo para ti, sin garantías de servicio. Falta confirmar Kutxabank en su lista oficial. Rompe el "sin conectar tu banco". |
 | GoCardless Bank Account Data | Era la opción gratuita habitual. | Según terceros, ya no admite altas nuevas en el plan gratuito. |
 | Calendario (`.ics`) | Ver los cobros previstos en tu calendario. | Poca cosa, pero barata. |
-
-## Orden propuesto
-
-1. ~~Fallos del apartado 1~~ (hecho).
-2. Cuadrar saldo e importar desde el botón +.
-3. Importar capturas.
-4. Categorización con IA.
-5. Previsión de fin de mes y detección de suscripciones.
-6. Decidir si merecen la pena el asistente y la conexión bancaria.
 
 ## Fuentes
 

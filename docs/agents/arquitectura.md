@@ -21,7 +21,7 @@
 2. Los entrega a `DashboardProvider` (`lib/DashboardContext.tsx`); en cliente se leen con `useDashboard()`.
 3. Tras escribir: `refreshData()` en cliente o `revalidatePath` en la Server Action.
 
-- Estadísticas y presupuestos usan `analysisTransactions` (gastos compartidos a tu parte, de los reembolsos solo lo cobrado de más, y con ingresos compensando gastos por categoría y mes). `transactions` es el dato en bruto. Cualquier cálculo nuevo de gasto pasa por `toAnalysisTransactions` y carga también los ingresos.
+- Estadísticas y presupuestos usan `analysisTransactions` (reglas en [SPEC.md](../../SPEC.md#dinero)); `transactions` es el dato en bruto. Cualquier cálculo nuevo de gasto pasa por `toAnalysisTransactions` y carga también los ingresos.
 - Otros años: `lib/useYearTransactions.ts`.
 - Escrituras: hay dos caminos, Server Actions (`lib/actions/`) y Supabase desde el cliente protegido por RLS.
 - Ingresos y gastos se insertan, editan y borran directamente en `transactions` (por ejemplo, desde `TransactionForm`); el saldo lo ajusta el trigger `update_account_balance`. No actualices `current_balance` además por tu cuenta.
@@ -32,7 +32,7 @@
 
 ## Añadir una sección
 
-Crea `app/dashboard/<nombre>/page.tsx` y `loading.tsx`, el componente en `components/dashboard/` y la entrada en `lib/navigation.ts` (alimenta a la vez el menú de escritorio y el de móvil).
+Crea `app/dashboard/<nombre>/page.tsx` y `loading.tsx`, el componente en `components/dashboard/` y la entrada en `lib/navigation.ts` (alimenta las tres navegaciones: móvil, iPad en vertical y escritorio).
 
 ## Variables de entorno
 
